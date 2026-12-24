@@ -2,83 +2,49 @@
 const { embedded = false } = Astro.props;
 const TitleTag = embedded ? 'h2' : 'h1';
 const media = [
-  { src: '/images/local-music-library-groups-genres.png', alt: 'Music Playlist Manager Groups tab showing genres across YouTube and Bilibili tracks with Open, Play, and Smart Playlist actions.', label: 'Groups tab · Genres' },
-  { src: '/images/local-music-library-groups-versions.png', alt: 'Music Playlist Manager Groups tab showing Song versions linked by MusicBrainz work ID across YouTube and Bilibili.', label: 'Groups tab · Song versions' },
-  { src: '/images/local-music-library-home.png', alt: 'Music Playlist Manager dashboard.', label: 'Dashboard and queue' },
-  { src: '/images/local-music-library-library.png', alt: 'Music Playlist Manager library view.', label: 'Library filters and ratings' },
-  { src: '/images/local-music-library-subscriptions.png', alt: 'Music Playlist Manager subscriptions view.', label: 'Subscriptions' },
+  { src: '/images/local-music-library-groups-genres.png', alt: 'Groups tab showing genres across YouTube and Bilibili tracks.', label: 'Groups · Genres' },
+  { src: '/images/local-music-library-groups-versions.png', alt: 'Song versions linked by MusicBrainz work ID.', label: 'Groups · Song versions' },
+  { src: '/images/local-music-library-home.png', alt: 'Music Playlist Manager dashboard and queue.', label: 'Dashboard & queue' },
+  { src: '/images/local-music-library-library.png', alt: 'Library filters and ratings view.', label: 'Filters & ratings' },
+  { src: '/images/local-music-library-subscriptions.png', alt: 'Automated subscriptions view.', label: 'Subscriptions' },
 ];
 ---
 <section class="project-hero" aria-labelledby="library-project-heading">
   <div class="project-hero__copy">
-    <p class="eyebrow">Project · 2024 – Present · Local desktop tool</p>
+    <p class="eyebrow">FastAPI · SQLite · Browser Extension · 2024 – Present</p>
     <TitleTag id="library-project-heading" class="project-title">Music Playlist Manager</TitleTag>
-    <p class="project-hero__lead">A unified local YouTube and Bilibili library designed to actually organize large, messy collections—without cloud lock-in or downloading media.</p>
-    <p>Combines a local FastAPI + SQLite dashboard with a paired Chrome and Firefox/Zen extension. It brings resilient bulk imports, automated upload subscriptions, key-free MusicBrainz metadata enrichment, SQL-backed smart grouping, explainable cross-script cover and duplicate detection, and seamless unified queue playback into one fast, backup-safe workspace.</p>
+    <p class="project-hero__lead">Local YouTube and Bilibili library with MusicBrainz grouping, duplicate detection, and unified browser playback.</p>
     <div class="project-actions">
       <a class="button button--primary" href="https://github.com/Kaboomlolxd/Music-Library" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
     </div>
   </div>
 </section>
 
-<section class="project-section" aria-labelledby="library-architecture-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Why it is useful</p>
-    <h2 id="library-architecture-heading">Built for real multi-platform collections</h2>
-  </div>
-  <div class="built-grid">
-    <article>
-      <span class="built-number">01</span>
-      <h3>Unified imports &amp; subscriptions</h3>
-      <p>Bulk-import YouTube and Bilibili videos, playlists, channels, and series with per-source error isolation, retry/resume, and mirror-mode safety. Toggle <strong>Also subscribe</strong> during import to track new uploads automatically (auto-add or Subscription Inbox review) on schedules from hourly to daily.</p>
-    </article>
-    <article>
-      <span class="built-number">02</span>
-      <h3>MusicBrainz enrichment &amp; smart grouping</h3>
-      <p>Key-free MusicBrainz WS/2 lookups deduplicate YouTube and Bilibili copies before querying, pull canonical artist, album, year, genre, tags, multilingual aliases, ISRC, and work IDs in one expanded call, skip non-music titles, and never overwrite manual edits. Browse by Genres, Tags, Artists, Albums, Years, Languages, or Song versions with one-click Play and Smart Playlists.</p>
-    </article>
-    <article>
-      <span class="built-number">03</span>
-      <h3>Browser extension &amp; safe workflows</h3>
-      <p>Paired Chrome and Firefox/Zen extensions add inline save buttons, ratings, and unified queue playback that hands off between an embedded YouTube player and a reused browser tab for Bilibili—keeping the tab in the background. Includes validated backups with restore/rollback, soft-delete Trash with undo, deliberate repeat ordering, and uploader-spaced shuffles.</p>
-    </article>
-  </div>
-</section>
-
-<section class="project-section" aria-labelledby="library-perf-heading">
-  <div class="section-heading section-heading--row">
-    <div>
-      <p class="eyebrow">Performance</p>
-      <h2 id="library-perf-heading">Scaled for large libraries</h2>
-    </div>
-    <p class="chart-context">Synthetic SQLite benchmark · 50,000 tracks · 335,000 metadata rows</p>
-  </div>
-
-  <div class="measurement" aria-labelledby="library-bench-title">
-    <h3 id="library-bench-title">SQL-backed grouping &amp; relation scanning</h3>
-    <div class="measurement__scroll">
-      <table>
-        <thead>
-          <tr><th scope="col">Operation</th><th scope="col">Approach</th><th scope="col">Latency</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Group by work (Song versions)</th><td>Indexed SQLite <code>GROUP BY</code> + <code>COUNT(*) OVER()</code></td><td>60 ms</td></tr>
-          <tr><th scope="row">Group by artist / genre / album</th><td>Indexed SQLite aggregation, 60-card pages</td><td>81–122 ms</td></tr>
-          <tr><th scope="row">Group by tag (150k tag entries)</th><td>Streaming cursor + <code>set</code> deduplication</td><td>241 ms</td></tr>
-          <tr class="measurement__reference"><th scope="row">Suggest relations (500 tracks)</th><td>Exact MusicBrainz / ISRC / work-ID pass first, then fuzzy match</td><td>489 ms (down from 2,298 ms)</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Benchmarked locally on a synthetic 50,000-track / 335,000-metadata-row SQLite database. The UI pairs server-side pagination with <code>AbortController</code> request cancellation and CSS <code>content-visibility: auto</code> to stay responsive on large collections.</p>
-  </div>
-</section>
-
-<section class="project-section project-section--closing" aria-labelledby="library-gallery-heading">
+<section class="project-section" aria-labelledby="library-gallery-heading">
   <div class="section-heading">
     <p class="eyebrow">Interface</p>
     <h2 id="library-gallery-heading">Screens</h2>
   </div>
   <div class="project-gallery">
     {media.map((item) => <figure><img src={item.src} alt={item.alt} loading="lazy" /><figcaption>{item.label}</figcaption></figure>)}
+  </div>
+</section>
+
+<section class="project-section project-section--closing" aria-labelledby="library-details-heading">
+  <div class="section-heading">
+    <p class="eyebrow">Under the hood</p>
+    <h2 id="library-details-heading">How it works</h2>
+  </div>
+  <div class="eng-highlights">
+    <article class="eng-highlight">
+      <span class="eng-highlight__kicker">Imports &amp; Playback</span>
+      <h3>Unified YouTube + Bilibili queue</h3>
+      <p>Bulk-imports playlists, channels, and series with scheduled subscriptions. Chrome and Firefox/Zen extensions hand playback between an embedded YouTube player and a background Bilibili tab.</p>
+    </article>
+    <article class="eng-highlight">
+      <span class="eng-highlight__kicker">Metadata &amp; Speed</span>
+      <h3>MusicBrainz + indexed SQLite</h3>
+      <p>Deduplicates before querying MusicBrainz WS/2 to pull artists, albums, ISRCs, and work IDs. Tested at 50k tracks (335k metadata rows): work grouping takes 60 ms; relation scanning runs in 489 ms (down from 2,298 ms).</p>
+    </article>
   </div>
 </section>

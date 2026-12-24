@@ -3,22 +3,24 @@ const { embedded = false } = Astro.props;
 const TitleTag = embedded ? 'h2' : 'h1';
 ---
 <section class="project-hero" aria-labelledby="piano-project-heading">
-      <div class="project-hero__copy">
-        <p class="eyebrow">Project · Browser game</p>
-        <TitleTag id="piano-project-heading" class="project-title">MIDI Piano Rhythm Game</TitleTag>
-        <p class="project-hero__lead">A rhythm game built around Standard MIDI charts and live piano input.</p>
-        <p>Web MIDI, a local bridge, and keyboard input feed one timing and scoring system. Pixi renders the falling notes while the game core handles note matching and held notes. Charts and practice history stay on the device.</p>
-      </div>
-    </section>
+  <div class="project-hero__copy">
+    <p class="eyebrow">TypeScript · Svelte · Pixi · Web MIDI</p>
+    <TitleTag id="piano-project-heading" class="project-title">MIDI Piano Rhythm Game</TitleTag>
+    <p class="project-hero__lead">Falling-note rhythm game for Standard MIDI charts with live Web MIDI and keyboard input.</p>
+    <ul class="eng-highlight__chips">
+      <li>Standard MIDI import</li>
+      <li>Web MIDI + local bridge</li>
+      <li>Held-note scoring</li>
+      <li>Pixi renderer</li>
+      <li>Offline practice history</li>
+    </ul>
+  </div>
+</section>
 
-    <section class="project-section project-section--demo" aria-labelledby="piano-demo-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Demo</p>
-        <h2 id="piano-demo-heading">A run from chart import to results</h2>
-        <p>The recording shows the game in use, including the falling-note playfield and the practice loop that the project is built around.</p>
-      </div>
-      <video class="engine-demo-video" src="/media/piano-game-demo-web.mp4" poster="/images/piano-game-preview.jpg" controls playsinline preload="none" aria-label="MIDI Piano Rhythm Game demo"></video>
-      <p class="project-note">MIDI Piano Rhythm Game demo.</p>
-    </section>
-
-
+<section class="project-section project-section--demo project-section--closing" aria-labelledby="piano-demo-heading">
+  <div class="section-heading">
+    <p class="eyebrow">Demo</p>
+    <h2 id="piano-demo-heading">Gameplay</h2>
+  </div>
+  <video class="engine-demo-video" src="/media/piano-game-demo-web.mp4" poster="/images/piano-game-preview.jpg" controls playsinline preload="metadata" aria-label="MIDI Piano Rhythm Game gameplay video"></video>
+</section>

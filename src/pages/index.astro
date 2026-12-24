@@ -2,53 +2,118 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import '../styles/global.css';
+import '../styles/home-bento.css';
 ---
 
-<BaseLayout title="My projects | Portfolio" description="Selected software projects by Jincheng Shen.">
+<BaseLayout title="Jincheng Shen | Projects" description="Systems, ML inference, computer vision, and local software by Jincheng Shen." bodyClass="home-screen">
   <Header />
-  <main id="main-content" class="project-browser">
-    <section id="projects" class="content-section" aria-labelledby="projects-heading">
-      <h1 id="projects-heading" class="projects-page-heading">My projects</h1>
-      <div class="projects-grid projects-grid--portfolio">
-        <ProjectCard
-          title="RWKV SSD-streaming inference engine"
-          description="An RWKV inference engine that streams model weights from SSD, using a manifest, bounded cache, and read-ahead path to keep memory use low."
-          href="/projects/rwkv-ssd/"
-          tags={['Python', 'C++', 'Inference', 'Storage']}
-          mediaSlots={[{ kind: 'video', src: '/media/rwkv-ssd-video-sample.mp4', poster: '/images/rwkv-ssd-preview.jpg', label: 'RWKV SSD streaming walkthrough' }]}
-        />
-        <ProjectCard
-          title="Music Playlist Manager"
-          description="A unified local YouTube & Bilibili library with key-free MusicBrainz enrichment, SQL-backed smart grouping, cross-script cover/duplicate detection, automated subscriptions, and a Chrome/Firefox playback extension—built to stay fast at 50k+ tracks."
-          href="/projects/local-music-library/"
-          tags={['Python', 'FastAPI', 'SQLite', 'JavaScript', 'MusicBrainz', 'Browser extension']}
-          mediaSlots={[{ kind: 'image', src: '/images/local-music-library-groups-genres.png', alt: 'Music Playlist Manager Browse & Group view showing genres across YouTube and Bilibili tracks', label: 'Browse & Group view' }]}
-        />
-        <ProjectCard
-          title="MIDI Piano Rhythm Game"
-          description="A MIDI rhythm game with Web MIDI and keyboard input, a Pixi falling-note renderer, and a local chart and practice history."
-          href="/projects/midi-piano-rhythm-game/"
-          tags={['TypeScript', 'Svelte', 'Pixi', 'Web MIDI']}
-          mediaSlots={[{ kind: 'video', src: '/media/piano-game-demo-web.mp4', poster: '/images/piano-game-preview.jpg', label: 'MIDI Piano Rhythm Game demo' }]}
-        />
-        <ProjectCard
-          title="Combat Learning Agent"
-          description="A group project using Unreal Engine Learning Agents and PPO to train an agent against a rule-based melee combat opponent."
-          href="/projects/combat-learning-agent/"
-          tags={['Group project', 'Unreal Engine 5', 'C++', 'Reinforcement learning']}
-          mediaSlots={[{ kind: 'image', src: '/images/combat-learning-agent.jpg', alt: 'PPO interaction framework for the Combat Learning Agent', label: 'Agent interaction framework' }]}
-        />
-        <ProjectCard
-          title="ImageSplit"
-          description="A modular image-to-layer decomposition tool that splits flat raster images into named, editable PNG, PSD, and OpenRaster layers with edge auditing and mask refinement."
-          href="/projects/imagesplit/"
-          tags={['Python', 'Computer Vision', 'VLM', 'PSD / OpenRaster']}
-          mediaSlots={[{ kind: 'image', src: '/images/imagesplit-preview.png', alt: 'Separated eye highlight, white, iris, and lash layers produced by ImageSplit', label: 'Fine eye-part layer separation' }]}
-        />
-      </div>
-    </section>
+  <main id="main-content" class="home-main">
+    <div class="home-topbar">
+      <h1 id="projects">Jincheng Shen</h1>
+      <p>ML Systems · Computer Vision · Local Tools</p>
+    </div>
+
+    <div class="bento-grid" aria-label="Projects">
+      <!-- Top row: 2 wide -->
+      <a class="bento-card bento-card--wide" href="/projects/rwkv-ssd/">
+        <div class="bento-card__visual bento-card__visual--chart">
+          <div class="ssd-chart-title">
+            <strong>Streaming Qwen 3.5 0.8B from SSD vs raw disk limit</strong>
+            <span>Colab Tesla T4 · O_DIRECT</span>
+          </div>
+          <svg class="ssd-chart-svg" role="img" aria-label="Qwen 3.5 0.8B SSD streaming throughput compared with the T4 VM 1-pass SSD limit of roughly 13 tokens per second" viewBox="0 0 600 185" xmlns="http://www.w3.org/2000/svg">
+            <!-- Vertical limit line at 13.24 tok/s (out of 17.5 scale -> x = 195 + (13.24/17.5)*340 = 452) -->
+            <line x1="452" y1="14" x2="452" y2="152" stroke="#888" stroke-width="1.25" stroke-dasharray="4 4" />
+            <text x="452" y="10" fill="#b8b8b8" font-size="10" text-anchor="middle">1-pass SSD limit (~13.2 tok/s @ 3.91 GB/s)</text>
+
+            <!-- Row 1: per-tensor O_DIRECT -->
+            <text x="0" y="42" fill="#d0d0d0" font-size="12">Per-tensor O_DIRECT</text>
+            <rect x="195" y="29" width="166" height="17" rx="3" fill="#555" />
+            <text x="369" y="42" fill="#e6e6e6" font-size="12" font-variant-numeric="tabular-nums">8.57 tok/s</text>
+
+            <!-- Row 2: grouped + read-ahead -->
+            <text x="0" y="76" fill="#d0d0d0" font-size="12">Grouped + read-ahead</text>
+            <rect x="195" y="63" width="204" height="17" rx="3" fill="#a8a8a8" />
+            <text x="407" y="76" fill="#fff" font-size="12" font-variant-numeric="tabular-nums">10.50 tok/s (75% BW)</text>
+
+            <!-- Row 3: + n-gram lookup -->
+            <text x="0" y="110" fill="#fff" font-size="12" font-weight="600">+ n-gram lookup</text>
+            <rect x="195" y="97" width="301" height="17" rx="3" fill="#fff" />
+            <text x="504" y="110" fill="#fff" font-size="12" font-weight="700" font-variant-numeric="tabular-nums">15.49 tok/s</text>
+
+            <!-- Axis baseline -->
+            <line x1="195" y1="152" x2="535" y2="152" stroke="#333" stroke-width="1" />
+            <text x="195" y="168" fill="#888" font-size="10">0</text>
+            <text x="292" y="168" fill="#888" font-size="10" text-anchor="middle">5</text>
+            <text x="389" y="168" fill="#888" font-size="10" text-anchor="middle">10</text>
+            <text x="486" y="168" fill="#888" font-size="10" text-anchor="middle">15 tok/s</text>
+
+            <text x="0" y="142" fill="#888" font-size="10.5">Also supports RWKV-7 (CPU, Intel Arc XPU, NVIDIA CUDA)</text>
+          </svg>
+        </div>
+        <div class="bento-card__body">
+          <div class="bento-card__head">
+            <h2>SSD-Streaming LLM Engine</h2>
+            <span class="bento-card__arrow" aria-hidden="true">→</span>
+          </div>
+          <p class="bento-card__hook">RWKV-7 &amp; GGUF via Linux O_DIRECT for llama.cpp. Followed by BlinkDL.</p>
+        </div>
+      </a>
+
+      <a class="bento-card bento-card--wide" href="/projects/local-music-library/">
+        <div class="bento-card__visual">
+          <img src="/images/local-music-library-groups-genres.png" alt="Music Playlist Manager Groups view across YouTube and Bilibili" loading="eager" decoding="async" />
+        </div>
+        <div class="bento-card__body">
+          <div class="bento-card__head">
+            <h2>Music Playlist Manager</h2>
+            <span class="bento-card__arrow" aria-hidden="true">→</span>
+          </div>
+          <p class="bento-card__hook">Local YouTube and Bilibili library with MusicBrainz grouping and a browser playback extension.</p>
+        </div>
+      </a>
+
+      <!-- Bottom row: 3 equal -->
+      <a class="bento-card bento-card--third" href="/projects/imagesplit/">
+        <div class="bento-card__visual bento-card__visual--contain bento-card__visual--ice">
+          <img src="/images/imagesplit-preview.png" alt="Separated eye layers produced by ImageSplit" loading="eager" decoding="async" />
+        </div>
+        <div class="bento-card__body">
+          <div class="bento-card__head">
+            <h2>ImageSplit</h2>
+            <span class="bento-card__arrow" aria-hidden="true">→</span>
+          </div>
+          <p class="bento-card__hook">Splits flat artwork into PNG, PSD, and OpenRaster layers.</p>
+        </div>
+      </a>
+
+      <a class="bento-card bento-card--third" href="/projects/midi-piano-rhythm-game/">
+        <div class="bento-card__visual">
+          <img src="/images/piano-game-preview.jpg" alt="MIDI Piano Rhythm Game falling-note playfield" loading="eager" decoding="async" />
+        </div>
+        <div class="bento-card__body">
+          <div class="bento-card__head">
+            <h2>MIDI Piano Rhythm Game</h2>
+            <span class="bento-card__arrow" aria-hidden="true">→</span>
+          </div>
+          <p class="bento-card__hook">Rhythm game for MIDI files with live Web MIDI input.</p>
+        </div>
+      </a>
+
+      <a class="bento-card bento-card--third" href="/projects/combat-learning-agent/">
+        <div class="bento-card__visual bento-card__visual--contain bento-card__visual--white">
+          <img src="/images/combat-learning-agent.jpg" alt="PPO interaction framework for Combat Learning Agent" loading="eager" decoding="async" />
+        </div>
+        <div class="bento-card__body">
+          <div class="bento-card__head">
+            <h2>Combat Learning Agent</h2>
+            <span class="bento-card__arrow" aria-hidden="true">→</span>
+          </div>
+          <p class="bento-card__hook">Group RL melee combat agent trained in Unreal Engine 5.</p>
+        </div>
+      </a>
+    </div>
   </main>
   <Footer />
 </BaseLayout>

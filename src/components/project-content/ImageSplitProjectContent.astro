@@ -4,103 +4,40 @@ const TitleTag = embedded ? 'h2' : 'h1';
 const media = [
   {
     src: '/images/imagesplit-eye-detail.png',
-    alt: 'Separated blue and red eye layers showing highlight, eye white, iris, and upper lid cutouts alongside the source crops.',
-    label: 'Fine eye-part separation (source vs. highlight, sclera, iris, and lash layers)',
+    alt: 'Separated eye highlight, sclera, iris, and lash layers next to source crops.',
+    label: 'Eye-part separation',
   },
   {
     src: '/images/imagesplit-edge-audit.png',
-    alt: 'Before and after anti-aliased edge audit crops showing needs-review pixels in magenta and recovered pixels in teal.',
-    label: 'Anti-aliased edge audit before and after (magenta: needs review; teal: recovered)',
+    alt: 'Before and after anti-aliased edge audit crops.',
+    label: 'Edge audit (before / after)',
   },
   {
     src: '/images/imagesplit-som-preview.png',
-    alt: 'Set-of-Mark bounding box and numeric label overlay across the exported character layers.',
-    label: 'Set-of-Mark (SoM) region map for the 70-layer reference export',
+    alt: 'Set-of-Mark bounding box overlay across exported character layers.',
+    label: 'Set-of-Mark region map (70 layers)',
   },
 ];
 ---
 <section class="project-hero" aria-labelledby="imagesplit-project-heading">
   <div class="project-hero__copy">
-    <p class="eyebrow">Project · 2026 – Present</p>
+    <p class="eyebrow">Python · Computer Vision · 2026 – Present</p>
     <TitleTag id="imagesplit-project-heading" class="project-title">ImageSplit</TitleTag>
-    <p class="project-hero__lead">A modular image-to-layer decomposition tool that turns flat raster images into named, editable layers.</p>
-    <p>Supports anime and Live2D artwork, painterly art, graphics, and 3D renders or photos. It exports nested PNG folders, Set-of-Mark previews, manifests, 8- or 16-bit PSDs, and optional OpenRaster (<code>.ora</code>) files, using built-in deterministic fallbacks whenever optional models are not installed locally.</p>
+    <p class="project-hero__lead">Breaks flat raster artwork into named, editable PNG, PSD, and OpenRaster layers.</p>
+    <ul class="eng-highlight__chips">
+      <li>SAM 3.1 / 2.1 masks</li>
+      <li>Edge unmixing</li>
+      <li>ViTMatte priors</li>
+      <li>8/16-bit PSD &amp; .ora</li>
+      <li>Tkinter GUI &amp; CLI</li>
+    </ul>
   </div>
 </section>
 
-<section class="project-section" aria-labelledby="imagesplit-architecture-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Architecture</p>
-    <h2 id="imagesplit-architecture-heading">How it is built</h2>
-  </div>
-  <div class="built-grid">
-    <article>
-      <span class="built-number">01</span>
-      <h3>Configurable pipeline</h3>
-      <p>Ten independently swappable stages across Featherweight, Light-Pro, and 4K Studio presets, exposed through both a Tkinter GUI and a headless CLI. Automatic model downloads stay off by default.</p>
-    </article>
-    <article>
-      <span class="built-number">02</span>
-      <h3>Mask &amp; edge refinement</h3>
-      <p>Imports aligned mask ZIPs (such as SAM 3.1/2.1 proposals generated on Colab) to audit competing boundaries, clean enclosed specks, unmix translucent anti-aliased seams, and optionally split base color, shading, highlights, and ink.</p>
-    </article>
-    <article>
-      <span class="built-number">03</span>
-      <h3>Multi-format export</h3>
-      <p>Writes nested PNG folders, annotated previews, JSON manifests, 8- or 16-bit PSDs, and OpenRaster archives, plus optional ViTMatte priors and verified small-underdraw recovery for compact occlusions.</p>
-    </article>
-  </div>
-</section>
-
-<section class="project-section" aria-labelledby="imagesplit-results-heading">
-  <div class="section-heading section-heading--row">
-    <div>
-      <p class="eyebrow">Verification</p>
-      <h2 id="imagesplit-results-heading">Reference export and presets</h2>
-    </div>
-    <p class="chart-context">1092 × 2000 anime reference artwork</p>
-  </div>
-
-  <div class="measurement" aria-labelledby="imagesplit-verification-title">
-    <h3 id="imagesplit-verification-title">Shared ownership audit &amp; PSD fidelity</h3>
-    <div class="measurement__scroll">
-      <table>
-        <thead>
-          <tr><th scope="col">Check</th><th scope="col">Detail</th><th scope="col">Result</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Needs Review pixels</th><td>Before → after shared edge audit</td><td>4,020 → 3,810</td></tr>
-          <tr><th scope="row">PSD layer match</th><td>PSD layers compared against exported PNGs</td><td>70 / 70</td></tr>
-          <tr><th scope="row">Unowned pixels</th><td>Source pixels without a single owner</td><td>0</td></tr>
-          <tr class="measurement__reference"><th scope="row">Composite diff</th><td>Differing pixels in recomposed PNG &amp; PSD renders</td><td>0</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Uses saved reviewed masks and manually marked eye samples followed by the shared ownership audit. Exact recomposition checks source fidelity; boundary accuracy, thin-detail recall, and underdraw quality require independently reviewed masks.</p>
-  </div>
-
-  <div class="measurement" aria-labelledby="imagesplit-presets-title">
-    <h3 id="imagesplit-presets-title">Preset comparison on the reference image</h3>
-    <div class="measurement__scroll">
-      <table>
-        <thead>
-          <tr><th scope="col">Preset</th><th scope="col">Cutouts &amp; export</th><th scope="col">Recomposition</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Option 1 · Featherweight</th><td>9 character cutouts · 10 PNG/PSD layers</td><td>Exact</td></tr>
-          <tr><th scope="row">Option 2 · Light-Pro</th><td>13 character cutouts · 15 PNG/PSD layers</td><td>Exact</td></tr>
-          <tr><th scope="row">Option 3 · 4K Studio</th><td>19 character cutouts · 135 PNG/PSD layers</td><td>Exact</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>In tandem VLM tests on the reference image, Molmo3-4B returned 11 pointing targets and Qwen3.5-4B / 9B returned 15/18 and 17/18 valid category codes; WOW-Seg struggled on fine eye parts and was excluded from the final separation.</p>
-  </div>
-</section>
-
-<section class="project-section project-section--closing" aria-labelledby="imagesplit-gallery-heading">
+<section class="project-section" aria-labelledby="imagesplit-gallery-heading">
   <div class="section-heading">
     <p class="eyebrow">Outputs</p>
-    <h2 id="imagesplit-gallery-heading">Inspection views</h2>
+    <h2 id="imagesplit-gallery-heading">Layer decomposition</h2>
   </div>
   <div class="project-gallery">
     {media.map((item) => (
@@ -109,10 +46,35 @@ const media = [
           src={item.src}
           alt={item.alt}
           loading="lazy"
-          style="object-fit: contain; object-position: center; background: #dbe4eb;"
+          style="object-fit: contain; object-position: center; background: #e9eef3;"
         />
         <figcaption>{item.label}</figcaption>
       </figure>
     ))}
+  </div>
+</section>
+
+<section class="project-section project-section--closing" aria-labelledby="imagesplit-presets-heading">
+  <div class="section-heading">
+    <p class="eyebrow">Reference run</p>
+    <h2 id="imagesplit-presets-heading">Presets on a 1092 × 2000 character sheet</h2>
+  </div>
+  <div class="rwkv-table-wrap" tabindex="0" role="region" aria-labelledby="imagesplit-presets-caption">
+    <table class="rwkv-table">
+      <caption id="imagesplit-presets-caption">Output layer counts across presets</caption>
+      <thead>
+        <tr>
+          <th scope="col">Preset</th>
+          <th scope="col" class="is-num">Cutouts</th>
+          <th scope="col" class="is-num">Exported layers</th>
+          <th scope="col">Recomposed diff</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Featherweight</th><td data-label="Cutouts" class="is-num">9</td><td data-label="Exported layers" class="is-num">10</td><td data-label="Recomposed diff">0 px</td></tr>
+        <tr><th scope="row">Light-Pro</th><td data-label="Cutouts" class="is-num">13</td><td data-label="Exported layers" class="is-num">15</td><td data-label="Recomposed diff">0 px</td></tr>
+        <tr><th scope="row">4K Studio</th><td data-label="Cutouts" class="is-num">19</td><td data-label="Exported layers" class="is-num">135</td><td data-label="Recomposed diff">0 px</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>

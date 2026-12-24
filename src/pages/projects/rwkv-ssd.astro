@@ -4,8 +4,9 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import ProjectContent from '../../components/project-content/RwkvProjectContent.astro';
 import '../../styles/global.css';
+import '../../styles/rwkv-visuals.css';
 ---
-<BaseLayout title="RWKV SSD-streaming inference engine | Portfolio" description="A memory-conscious RWKV inference engine that loads model weights from SSD as needed.">
+<BaseLayout title="SSD-streaming LLM inference engine | Portfolio" description="A multi-architecture SSD-streaming inference engine for RWKV-7 and GGUF models (including Qwen 3.5) with O_DIRECT weight paging, CUDA/XPU/CPU backends, and reproducible benchmarks.">
   <Header />
   <main id="main-content" class="project-page">
     <a class="back-link" href="/#projects">← Back to projects</a>
@@ -15,4 +16,5 @@ import '../../styles/global.css';
 </BaseLayout>
 <script>
 import '../../scripts/engine-demo';
+import '../../scripts/benchmark-tabs';
 </script>

@@ -71,14 +71,29 @@ button:focus-visible {
 }
 
 .skip-link {
-  position: absolute;
+  position: fixed !important;
   left: 1rem;
   top: 1rem;
-  transform: translateY(-200%);
+  z-index: 100 !important;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
-.skip-link:focus {
-  transform: translateY(0);
+.skip-link:focus,
+.skip-link:focus-visible {
+  clip-path: none;
+  width: auto;
+  height: auto;
+  overflow: visible;
 }
 
 .site-header,

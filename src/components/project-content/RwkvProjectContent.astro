@@ -1,215 +1,405 @@
 ---
 const { embedded = false } = Astro.props;
 const TitleTag = embedded ? 'h2' : 'h1';
-
 ---
+
 <section class="project-hero" aria-labelledby="rwkv-project-heading">
-      <div class="project-hero__copy">
-        <p class="eyebrow">Project · 2026 – Present</p>
-        <TitleTag id="rwkv-project-heading" class="project-title">RWKV SSD-streaming inference engine</TitleTag>
-        <p class="project-hero__lead">An RWKV inference engine that streams model weights from SSD when they do not fit in RAM.</p>
-        <p>A manifest locates each layer in a model pack; a bounded cache and read-ahead path manage weight loading while recurrent state stays in memory. I compared streamed output with a resident run and exposed the engine through a local API.</p>
-        <div class="project-actions">
-          <a class="button button--primary" href="https://github.com/Kaboomlolxd/SSD-RWKV-engine" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
-          <a class="button" href="#rwkv-demo">See the demo</a>
-        </div>
+  <div class="project-hero__copy">
+    <p class="eyebrow">2026 – Present · Followed by RWKV creator BlinkDL</p>
+    <TitleTag id="rwkv-project-heading" class="project-title">SSD-streaming LLM inference engine</TitleTag>
+    <p class="project-hero__lead">Runs RWKV-7 and GGUF language models (including Qwen 3.5) directly from SSD when they do not fit in RAM or VRAM.</p>
+    <div class="project-actions">
+      <a class="button button--primary" href="https://github.com/Kaboomlolxd/SSD-RWKV-engine" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
+      <a class="button" href="#baselines">Comparisons</a>
+      <a class="button" href="#rwkv-demo">Interactive walkthrough</a>
+    </div>
+  </div>
+</section>
+
+<!-- CORE VISUAL: WHAT THE NUMBERS MEAN VS REAL BASELINES -->
+<section id="baselines" class="project-section" aria-labelledby="baselines-heading">
+  <div class="section-heading section-heading--row">
+    <div>
+      <p class="eyebrow">Context &amp; baselines</p>
+      <h2 id="baselines-heading">How it compares to stock llama.cpp &amp; disk limits</h2>
+    </div>
+    <p class="chart-context">Measured on Colab T4, L4, Intel Arc 140V, and AVX2 CPU</p>
+  </div>
+
+  <!-- 1. Qwen 3.5 O_DIRECT vs raw T4 SSD bandwidth ceiling -->
+  <figure class="arch-card" style="margin-bottom:1.25rem">
+    <div class="bench-card__head" style="margin-bottom:1rem">
+      <h3 style="margin:0;font-size:1.1rem">1. GGUF <code>O_DIRECT</code> paging vs the T4 VM's raw SSD limit</h3>
+      <span class="bench-card__badge">Qwen 3.5 0.8B · UD-IQ2_XXS (~295 MB/pass) · page cache bypassed</span>
+    </div>
+    <svg class="arch-card__svg" role="img" aria-label="Comparison of Qwen 3.5 0.8B O_DIRECT streaming speeds against the T4 VM raw SSD limit of 3.91 GB/s, roughly 13.2 tokens per second per weight pass" viewBox="0 0 1040 248" xmlns="http://www.w3.org/2000/svg">
+      <!-- Scale: 0..17.5 tok/s mapped to x = 250..870 (width 620) -->
+      <!-- 13.24 tok/s limit line => x = 250 + (13.24/17.5)*620 = 719 -->
+      <line x1="719" y1="22" x2="719" y2="218" stroke="#888" stroke-width="1.5" stroke-dasharray="5 5" />
+      <text x="719" y="14" fill="#d0d0d0" font-size="11.5" font-weight="600" text-anchor="middle">Raw 1-pass SSD limit · 3.91 GB/s (~13.2 tok/s)</text>
+
+      <!-- Row 1: Q4_0 -->
+      <text x="10" y="54" fill="#d0d0d0" font-size="13.5">Q4_0 direct paging</text>
+      <text x="10" y="70" fill="#888" font-size="11">Larger weights per pass</text>
+      <rect x="250" y="42" width="169" height="22" rx="3" fill="#4f4f4f" />
+      <text x="429" y="58" fill="#d0d0d0" font-size="12.5" font-variant-numeric="tabular-nums">4.76 tok/s</text>
+
+      <!-- Row 2: Per-tensor O_DIRECT -->
+      <text x="10" y="98" fill="#d0d0d0" font-size="13.5">IQ2_XXS per-tensor</text>
+      <text x="10" y="114" fill="#888" font-size="11">17,761 read syscalls (sound-wave)</text>
+      <rect x="250" y="86" width="304" height="22" rx="3" fill="#777" />
+      <text x="564" y="102" fill="#e6e6e6" font-size="12.5" font-variant-numeric="tabular-nums">8.57 tok/s (62% BW)</text>
+
+      <!-- Row 3: Grouped + read-ahead -->
+      <text x="10" y="142" fill="#fff" font-size="13.5" font-weight="600">IQ2_XXS grouped + read-ahead</text>
+      <text x="10" y="158" fill="#888" font-size="11">3,061 syscalls · 1,100 prefetch hits</text>
+      <rect x="250" y="130" width="372" height="22" rx="3" fill="#b8b8b8" />
+      <rect x="628" y="130" width="194" height="22" rx="3" fill="#050505" />
+      <text x="633" y="146" fill="#fff" font-size="12.5" font-weight="600" font-variant-numeric="tabular-nums">10.50 tok/s · 2.93 GB/s (75%)</text>
+
+      <!-- Row 4: + n-gram speculative lookup -->
+      <text x="10" y="186" fill="#fff" font-size="13.5" font-weight="700">+ n-gram prompt lookup</text>
+      <text x="10" y="202" fill="#888" font-size="11">Verifies multiple tokens per disk pass</text>
+      <rect x="250" y="174" width="549" height="22" rx="3" fill="#fff" />
+      <text x="809" y="190" fill="#fff" font-size="12.5" font-weight="700" font-variant-numeric="tabular-nums">15.49 tok/s (repetitive text)</text>
+
+      <!-- Axis -->
+      <line x1="250" y1="218" x2="870" y2="218" stroke="#333" stroke-width="1" />
+      <text x="250" y="236" fill="#888" font-size="11">0</text>
+      <text x="427" y="236" fill="#888" font-size="11" text-anchor="middle">5</text>
+      <text x="604" y="236" fill="#888" font-size="11" text-anchor="middle">10</text>
+      <text x="781" y="236" fill="#888" font-size="11" text-anchor="middle">15 tok/s</text>
+    </svg>
+
+    <div class="arch-mobile-grid">
+      <div class="bar-chart" role="list" aria-label="Qwen 3.5 O_DIRECT vs raw SSD limit">
+        <div class="bar-row" role="listitem"><span class="bar-row__label">Q4_0 direct<small>Larger weights per pass</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--ref" style="--bar-pct: 27%"></span></div><strong class="bar-row__value">4.76 tok/s</strong></div>
+        <div class="bar-row" role="listitem"><span class="bar-row__label">IQ2_XXS per-tensor<small>2.43 GB/s (62% of limit)</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill" style="--bar-pct: 49%"></span></div><strong class="bar-row__value">8.57 tok/s</strong></div>
+        <div class="bar-row" role="listitem"><span class="bar-row__label">Grouped + read-ahead<small>2.93 GB/s (75% of limit)</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--hatch" style="--bar-pct: 60%"></span></div><strong class="bar-row__value">10.50 tok/s</strong></div>
+        <div class="bar-row" role="listitem"><span class="bar-row__label">+ n-gram lookup<small>Crosses ~13.2 tok/s 1-pass limit</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--primary" style="--bar-pct: 89%"></span></div><strong class="bar-row__value">15.49 tok/s</strong></div>
       </div>
+    </div>
+    <figcaption class="arch-card__caption">Normal token-by-token decoding cannot beat the dashed line without reading less from disk. Prompt lookup crosses it by halving reads (42.4 → 21.7 GB over 128 tokens; ~8 tok/s on non-repetitive prime numbers). Stock <code>llama.cpp</code> keeps weights resident in RAM/VRAM and runs much faster when a model fits; this <code>O_DIRECT</code> pager handles models that do not.</figcaption>
+  </figure>
 
-    </section>
-
-    <section id="rwkv-demo" class="project-section project-section--demo" aria-labelledby="rwkv-demo-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Engine walkthrough</p>
-        <h2 id="rwkv-demo-heading">A token, one layer at a time</h2>
-        <p>Watch weights move from storage through the cache and compute path, then into recurrent state.</p>
+  <!-- 2. Three direct baseline comparisons side by side -->
+  <div class="bench-grid">
+    <div class="bench-card">
+      <div class="bench-card__head">
+        <h3>2. Stock <code>llama.cpp</code> vs microbatch tuning</h3>
+        <span class="bench-card__badge">NVIDIA L4 · RWKV-7 191M Q4_K_M</span>
       </div>
+      <div class="bar-chart" role="list" aria-label="RWKV-7 191M prefill throughput on L4">
+        <div class="bar-row" role="listitem"><span class="bar-row__label">Stock default (<code>-ub 512</code>)<small>Decode: 609–612 tok/s</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--ref" style="--bar-pct: 74%"></span></div><strong class="bar-row__value">44.6k</strong></div>
+        <div class="bar-row" role="listitem"><span class="bar-row__label">Tuned (<code>-ub 1024</code>)<small>Decode: 609–612 tok/s</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--primary" style="--bar-pct: 90%"></span></div><strong class="bar-row__value">53.9k</strong></div>
+      </div>
+      <p class="bench-card__note">Prefill tokens/s (1,024-tok prompt, 2 repeats). Raising microbatch to 1024 boosts prompt processing ~20% on L4 with no decode drop.</p>
+    </div>
 
-      <video class="engine-demo-video" poster="/images/rwkv-ssd-preview.jpg" controls playsinline preload="none" aria-label="RWKV SSD streaming engine demo video">
-        <source src="/media/rwkv-ssd-video-sample.mp4" type="video/mp4" />
-        Your browser does not support embedded video.
-      </video>
+    <div class="bench-card">
+      <div class="bench-card__head">
+        <h3>3. Streamed vs resident GPU (Albatross)</h3>
+        <span class="bench-card__badge">NVIDIA L4 · RWKV-7 0.1B</span>
+      </div>
+      <div class="bar-chart" role="list" aria-label="Albatross L4 streaming versus resident VRAM">
+        <div class="bar-row" role="listitem"><span class="bar-row__label">Upstream resident VRAM<small>All weights already on GPU</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--ref" style="--bar-pct: 100%"></span></div><strong class="bar-row__value">152.3</strong></div>
+        <div class="bar-row" role="listitem"><span class="bar-row__label">Streamed (<code>mmap</code> + FP16)<small>Host-to-GPU copy every token</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--primary" style="--bar-pct: 7.8%"></span></div><strong class="bar-row__value">11.9</strong></div>
+        <div class="bar-row" role="listitem"><span class="bar-row__label">Streamed (<code>pread</code> cold)<small>184.8 MiB disk read</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill" style="--bar-pct: 6.5%"></span></div><strong class="bar-row__value">9.95</strong></div>
+      </div>
+      <p class="bench-card__note">Exact token parity vs resident. Copying weights over PCIe costs ~13× on a tiny 0.1B model that fits in VRAM—why the 13.3B over-VRAM profile matters.</p>
+    </div>
 
-      <div class="engine-demo" data-engine-demo>
-        <div class="engine-demo__topline">
-          <span class="demo-status"><i></i> Simulated token pass</span>
-          <span class="engine-demo__mode" data-demo-mode-label>Small RAM cache · 3 layers</span>
-        </div>
+    <div class="bench-card">
+      <div class="bench-card__head">
+        <h3>4. Streamed vs full RAM on CPU (<code>rwkv.cpp</code>)</h3>
+        <span class="bench-card__badge">AVX2 host · warm decode</span>
+      </div>
+      <div class="bar-chart" role="list" aria-label="CPU streaming versus RAM resident speed">
+        <div class="bar-row" role="listitem"><span class="bar-row__label">0.1B · Full RAM (F5)<small>All layers resident</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--ref" style="--bar-pct: 95%"></span></div><strong class="bar-row__value">53.07</strong></div>
+        <div class="bar-row" role="listitem"><span class="bar-row__label">0.1B · 2-layer cache (F2)<small>98.2% of RAM speed</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--primary" style="--bar-pct: 93%"></span></div><strong class="bar-row__value">52.13</strong></div>
+        <div class="bar-row" role="listitem"><span class="bar-row__label">2.9B · Full RAM (F5)<small>Dense reference</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--ref" style="--bar-pct: 38%"></span></div><strong class="bar-row__value">1.85</strong></div>
+        <div class="bar-row" role="listitem"><span class="bar-row__label">2.9B · Hot-4 cache (F4)<small>462 MB heap owned</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--primary" style="--bar-pct: 44%"></span></div><strong class="bar-row__value">2.12</strong></div>
+      </div>
+      <p class="bench-card__note">Tokens/s. When CPU compute is the bottleneck, bounded layer streaming matches keeping the whole model in RAM.</p>
+    </div>
 
-        <div class="engine-demo__toolbar">
-          <div class="engine-demo__modes" role="group" aria-label="Choose an engine mode">
-            <button type="button" class="demo-mode" data-demo-mode="strict" aria-pressed="false">Read each layer</button>
-            <button type="button" class="demo-mode is-selected" data-demo-mode="bounded" aria-pressed="true">Small RAM cache</button>
-            <button type="button" class="demo-mode" data-demo-mode="partial" aria-pressed="false">Keep some layers</button>
-            <button type="button" class="demo-mode" data-demo-mode="resident" aria-pressed="false">All weights in RAM</button>
+    <div class="bench-card">
+      <div class="bench-card__head">
+        <h3>5. CPU vs integrated GPU (Intel Arc 140V)</h3>
+        <span class="bench-card__badge">RWKV-7 2.9B · BF16 resident · exact parity</span>
+      </div>
+      <div class="bar-chart" role="list" aria-label="RWKV-7 2.9B CPU versus Arc 140V">
+        <div class="bar-row" role="listitem"><span class="bar-row__label">CPU PyTorch (ChatRWKV)<small>11.41 GiB RSS</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--ref" style="--bar-pct: 26%"></span></div><strong class="bar-row__value">3.06</strong></div>
+        <div class="bar-row" role="listitem"><span class="bar-row__label">Intel Arc 140V (XPU)<small>8.23 GiB RSS · 3.4× faster</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--primary" style="--bar-pct: 89%"></span></div><strong class="bar-row__value">10.45</strong></div>
+      </div>
+      <p class="bench-card__note">Tokens/s on the same 16-token greedy prompt using <code>torch 2.13.0+xpu</code>. Also cuts process memory by ~3.2 GiB.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE DIAGRAM -->
+<section class="project-section" aria-labelledby="arch-heading">
+  <div class="section-heading section-heading--row">
+    <div>
+      <p class="eyebrow">Architecture</p>
+      <h2 id="arch-heading">Two streaming paths, one runtime</h2>
+    </div>
+    <p class="chart-context">RWKV-7 packs + GGUF models under one CLI &amp; HTTP API</p>
+  </div>
+
+  <figure class="arch-card">
+    <svg class="arch-card__svg" role="img" aria-labelledby="dual-arch-title dual-arch-desc" viewBox="0 0 1120 430" xmlns="http://www.w3.org/2000/svg">
+      <title id="dual-arch-title">Dual-path SSD-streaming inference architecture</title>
+      <desc id="dual-arch-desc">RWKV-7 runtime pack engine and llama.cpp O_DIRECT GGUF pager sharing a CLI, HTTP API, metrics collector, and Colab deployment runner.</desc>
+      <defs>
+        <marker id="arrow-white" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffffff" />
+        </marker>
+        <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#8d8d8d" />
+        </marker>
+      </defs>
+
+      <rect x="16" y="18" width="1088" height="154" rx="14" fill="#090909" stroke="#2f2f2f" stroke-dasharray="5 5" />
+      <text x="34" y="42" fill="#b8b8b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700" letter-spacing="1.4">PATH A · RWKV-7 PACK ENGINE (O(1) RECURRENT STATE)</text>
+
+      <rect x="16" y="190" width="1088" height="154" rx="14" fill="#090909" stroke="#444" />
+      <text x="34" y="214" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700" letter-spacing="1.4">PATH B · GGUF O_DIRECT PAGER (TRANSFORMERS &amp; HYBRIDS · QWEN 3.5)</text>
+
+      <g transform="translate(34, 60)">
+        <rect width="210" height="90" rx="10" fill="#000" stroke="#888" stroke-width="1.25" />
+        <text x="16" y="26" fill="#b8b8b8" font-size="10" font-weight="700" letter-spacing="1">01 · STORAGE</text>
+        <text x="16" y="50" fill="#fff" font-size="15" font-weight="700">Runtime Pack</text>
+        <text x="16" y="70" fill="#b8b8b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">weights.bin · manifest</text>
+      </g>
+      <line x1="244" y1="105" x2="294" y2="105" stroke="#8d8d8d" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+      <g transform="translate(300, 60)">
+        <rect width="235" height="90" rx="10" fill="#000" stroke="#888" stroke-width="1.25" />
+        <text x="16" y="26" fill="#b8b8b8" font-size="10" font-weight="700" letter-spacing="1">02 · PROVIDER</text>
+        <text x="16" y="50" fill="#fff" font-size="15" font-weight="700">Bounded Cache + Prefetch</text>
+        <text x="16" y="70" fill="#b8b8b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">SG8 / FP16 · mmap / pread</text>
+      </g>
+      <line x1="535" y1="105" x2="585" y2="105" stroke="#8d8d8d" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+      <g transform="translate(591, 60)">
+        <rect width="250" height="90" rx="10" fill="#000" stroke="#888" stroke-width="1.25" />
+        <text x="16" y="26" fill="#b8b8b8" font-size="10" font-weight="700" letter-spacing="1">03 · BACKENDS</text>
+        <text x="16" y="50" fill="#fff" font-size="15" font-weight="700">rwkv.cpp · Albatross</text>
+        <text x="16" y="70" fill="#b8b8b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">CPU · Arc XPU · CUDA L4</text>
+      </g>
+      <line x1="841" y1="105" x2="891" y2="105" stroke="#8d8d8d" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+      <g transform="translate(897, 60)">
+        <rect width="187" height="90" rx="10" fill="#000" stroke="#888" stroke-width="1.25" />
+        <text x="16" y="26" fill="#b8b8b8" font-size="10" font-weight="700" letter-spacing="1">04 · STATE</text>
+        <text x="16" y="50" fill="#fff" font-size="15" font-weight="700">Recurrent State</text>
+        <text x="16" y="70" fill="#b8b8b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">resident · multi-session</text>
+      </g>
+
+      <g transform="translate(34, 232)">
+        <rect width="210" height="90" rx="10" fill="#000" stroke="#fff" stroke-width="1.6" />
+        <text x="16" y="26" fill="#b8b8b8" font-size="10" font-weight="700" letter-spacing="1">01 · GGUF FILE</text>
+        <text x="16" y="50" fill="#fff" font-size="15" font-weight="700">Single-File Model</text>
+        <text x="16" y="70" fill="#b8b8b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">Q4_0 · UD-IQ2_XXS</text>
+      </g>
+      <line x1="244" y1="277" x2="294" y2="277" stroke="#fff" stroke-width="1.8" marker-end="url(#arrow-white)" />
+      <g transform="translate(300, 232)">
+        <rect width="235" height="90" rx="10" fill="#111" stroke="#fff" stroke-width="1.6" />
+        <text x="16" y="26" fill="#fff" font-size="10" font-weight="700" letter-spacing="1">02 · O_DIRECT PAGER</text>
+        <text x="16" y="50" fill="#fff" font-size="15" font-weight="700">Page-Cache Bypass</text>
+        <text x="16" y="70" fill="#d0d0d0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">8 MiB layer buf · read-ahead</text>
+      </g>
+      <line x1="535" y1="277" x2="585" y2="277" stroke="#fff" stroke-width="1.8" marker-end="url(#arrow-white)" />
+      <g transform="translate(591, 232)">
+        <rect width="250" height="90" rx="10" fill="#000" stroke="#fff" stroke-width="1.6" />
+        <text x="16" y="26" fill="#b8b8b8" font-size="10" font-weight="700" letter-spacing="1">03 · LLAMA.CPP CUDA</text>
+        <text x="16" y="50" fill="#fff" font-size="15" font-weight="700">Async H2D + Verify</text>
+        <text x="16" y="70" fill="#b8b8b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">private llama-server · FA</text>
+      </g>
+      <line x1="841" y1="277" x2="891" y2="277" stroke="#fff" stroke-width="1.8" marker-end="url(#arrow-white)" />
+      <g transform="translate(897, 232)">
+        <rect width="187" height="90" rx="10" fill="#000" stroke="#fff" stroke-width="1.6" />
+        <text x="16" y="26" fill="#b8b8b8" font-size="10" font-weight="700" letter-spacing="1">04 · ACCELERATION</text>
+        <text x="16" y="50" fill="#fff" font-size="15" font-weight="700">n-gram Lookup</text>
+        <text x="16" y="70" fill="#b8b8b8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">batch verify · ~2× less I/O</text>
+      </g>
+
+      <rect x="16" y="362" width="1088" height="52" rx="10" fill="#0c0c0c" stroke="#555" />
+      <text x="560" y="393" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0.4">Shared Runtime · app/cli.py  ·  OpenAI-compatible HTTP API  ·  MetricsCollector  ·  deploy/colab.py</text>
+    </svg>
+
+    <div class="arch-mobile-grid">
+      <div class="arch-mobile-path">
+        <h3>Path A · RWKV-7 Pack Engine</h3>
+        <ol>
+          <li><b>01 · Runtime Pack</b><span>weights.bin + manifest.json</span></li>
+          <li><b>02 · Bounded Cache &amp; Prefetch</b><span>SG8 / FP16 via mmap or pread</span></li>
+          <li><b>03 · Backends</b><span>rwkv.cpp CPU · Arc XPU · Albatross CUDA</span></li>
+          <li><b>04 · Recurrent State</b><span>O(1) memory · multi-session</span></li>
+        </ol>
+      </div>
+      <div class="arch-mobile-path">
+        <h3>Path B · GGUF O_DIRECT Pager</h3>
+        <ol>
+          <li><b>01 · Single-File GGUF</b><span>Qwen 3.5, transformers &amp; hybrids</span></li>
+          <li><b>02 · Linux O_DIRECT Reader</b><span>Page-cache bypass · 8 MiB buffer · read-ahead</span></li>
+          <li><b>03 · Private llama-server</b><span>Async H2D · Flash Attention</span></li>
+          <li><b>04 · n-gram Lookup</b><span>Speculative batch verify · ~2× less I/O</span></li>
+        </ol>
+      </div>
+    </div>
+  </figure>
+</section>
+
+<!-- INTERACTIVE WALKTHROUGH -->
+<section id="rwkv-demo" class="project-section project-section--demo" aria-labelledby="rwkv-demo-heading">
+  <div class="section-heading">
+    <p class="eyebrow">Interactive walkthrough · RWKV pack path</p>
+    <h2 id="rwkv-demo-heading">A token, one layer at a time</h2>
+    <p>Step through the 12-layer RWKV pack schedule: storage, cache, read-ahead, and recurrent state.</p>
+  </div>
+
+  <video class="engine-demo-video" poster="/images/rwkv-ssd-preview.jpg" controls playsinline preload="none" aria-label="SSD streaming engine walkthrough video">
+    <source src="/media/rwkv-ssd-video-sample.mp4" type="video/mp4" />
+    Your browser does not support embedded video.
+  </video>
+
+  <div class="engine-demo" data-engine-demo>
+    <div class="engine-demo__topline">
+      <span class="demo-status"><i></i> Simulated token pass</span>
+      <span class="engine-demo__mode" data-demo-mode-label>Small RAM cache · 3 layers</span>
+    </div>
+
+    <div class="engine-demo__toolbar">
+      <div class="engine-demo__modes" role="group" aria-label="Choose an engine mode">
+        <button type="button" class="demo-mode" data-demo-mode="strict" aria-pressed="false">Read each layer</button>
+        <button type="button" class="demo-mode is-selected" data-demo-mode="bounded" aria-pressed="true">Small RAM cache</button>
+        <button type="button" class="demo-mode" data-demo-mode="partial" aria-pressed="false">Keep some layers</button>
+        <button type="button" class="demo-mode" data-demo-mode="resident" aria-pressed="false">All weights in RAM</button>
+      </div>
+      <div class="demo-buttons">
+        <button type="button" class="button button--small" data-demo-reset>Reset</button>
+        <button type="button" class="button button--small" data-demo-step-action>Run next stage</button>
+        <button type="button" class="button button--small" data-demo-layer-action>Run layer</button>
+        <button type="button" class="button button--primary button--small" data-demo-run>Run full token <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+
+    <div class="engine-demo__configuration">
+      <label><span>CPU backend</span><select data-demo-backend><option value="native">rwkv.cpp native</option><option value="reference">ChatRWKV reference</option></select></label>
+      <label><span>Weight format</span><select data-demo-codec><option value="u8">Grouped U8</option><option value="raw">Raw dense</option></select></label>
+      <label><span>Read-ahead</span><select data-demo-prefetch><option value="next">Next layer · default</option><option value="adaptive">Adaptive · I/O-bound example</option><option value="off">Off · demand reads only</option></select></label>
+      <label><span>Sessions</span><select data-demo-sessions><option value="1">1 session</option><option value="2">2 sessions</option><option value="4">4 sessions</option></select></label>
+    </div>
+
+    <div class="engine-demo__summary">
+      <div><span>Token pass</span><strong data-demo-token>1</strong></div>
+      <div><span>Layer</span><strong data-demo-layer>Waiting</strong></div>
+      <div><span>Weight memory</span><strong data-demo-memory>3 layer cache</strong></div>
+      <div><span>Pack reads</span><strong data-demo-reads>0</strong></div>
+      <div><span>Cache hits / misses</span><strong data-demo-cache>0 hits · 0 misses</strong></div>
+      <div><span>Read-ahead hits</span><strong data-demo-prefetch-metrics>0 hits · 0 misses</strong></div>
+    </div>
+
+    <div class="engine-demo__playback">
+      <p data-demo-path-note>Follow one layer through storage, cache, compute, and state.</p>
+      <label>Playback <select data-demo-speed><option value="650">Guided</option><option value="1200">Slow</option><option value="200">Fast</option></select></label>
+    </div>
+
+    <div class="engine-demo__workspace">
+      <div class="engine-demo__pipeline" aria-label="Animated engine pipeline">
+        <div class="pipeline-lane pipeline-lane--storage">
+          <div class="pipeline-lane__heading"><span>01 · SSD storage</span><small data-demo-read-status>idle</small></div>
+          <div class="ssd-pack" aria-label="Model pack on SSD">
+            <div class="ssd-pack__header"><b>weights.bin</b><span>manifest.json</span></div>
+            <div class="ssd-pack__layers">
+              {Array.from({ length: 12 }, (_, index) => <span data-ssd-layer={index}><i></i><small>L{index + 1}</small></span>)}
+            </div>
+            <div class="ssd-pack__footer"><span data-demo-read-bytes>0 pack read requests</span><span>index → file span</span></div>
+            <div class="ssd-globals"><span>Global tensors</span><b>embedding</b><b>output head</b></div>
           </div>
-          <div class="demo-buttons">
-            <button type="button" class="button button--small" data-demo-reset>Reset</button>
-            <button type="button" class="button button--small" data-demo-step-action>Run next stage</button>
-            <button type="button" class="button button--small" data-demo-layer-action>Run layer</button>
-            <button type="button" class="button button--primary button--small" data-demo-run>Run full token <span aria-hidden="true">→</span></button>
+          <div class="layer-record"><span>Selected manifest group</span><code data-demo-record>blocks.0.*</code><small>tensor name → codec, shape, offset, length</small></div>
+        </div>
+
+        <div class="pipeline-connector" data-pipeline-route="pack-provider" aria-hidden="true"><span data-demo-packet></span></div>
+
+        <div class="pipeline-lane pipeline-lane--cache">
+          <div class="pipeline-lane__heading"><span>02 · RAM cache</span><small data-demo-cache-status>bounded retention</small></div>
+          <div class="cache-rack">
+            {Array.from({ length: 6 }, (_, index) => <div class="cache-slot" data-cache-slot={index}><span>slot {index + 1}</span><b>empty</b></div>)}
           </div>
+          <div class="prefetch-strip"><span class="prefetch-label">prefetch queue</span><span data-prefetch-item>empty</span><i></i><i></i><i></i></div>
+          <div class="provider-footnote" data-demo-provider-note>Cached model layers stay in RAM.</div>
         </div>
 
-        <div class="engine-demo__configuration">
-          <label><span>CPU backend</span><select data-demo-backend><option value="native">rwkv.cpp native</option><option value="reference">ChatRWKV reference</option></select></label>
-          <label><span>Weight format</span><select data-demo-codec><option value="u8">Grouped U8</option><option value="raw">Raw dense</option></select></label>
-          <label><span>Read-ahead</span><select data-demo-prefetch><option value="next">Next layer · default</option><option value="adaptive">Adaptive · I/O-bound example</option><option value="off">Off · demand reads only</option></select></label>
-          <label><span>Sessions</span><select data-demo-sessions><option value="1">1 session</option><option value="2">2 sessions</option><option value="4">4 sessions</option></select></label>
-        </div>
+        <div class="pipeline-connector" data-pipeline-route="provider-compute" aria-hidden="true"><span data-demo-packet></span></div>
 
-        <div class="engine-demo__summary">
-          <div><span>Token pass</span><strong data-demo-token>1</strong></div>
-          <div><span>Layer</span><strong data-demo-layer>Waiting</strong></div>
-          <div><span>Weight memory</span><strong data-demo-memory>3 layer cache</strong></div>
-          <div><span>Pack reads</span><strong data-demo-reads>0</strong></div>
-          <div><span>Cache hits / misses</span><strong data-demo-cache>0 hits · 0 misses</strong></div>
-          <div><span>Read-ahead hits</span><strong data-demo-prefetch-metrics>0 hits · 0 misses</strong></div>
-        </div>
-
-        <div class="engine-demo__playback">
-          <p data-demo-path-note>Follow one layer through storage, cache, compute, and state.</p>
-          <label>Playback <select data-demo-speed><option value="650">Guided</option><option value="1200">Slow</option><option value="200">Fast</option></select></label>
-        </div>
-
-        <div class="engine-demo__workspace">
-          <div class="engine-demo__pipeline" aria-label="Animated engine pipeline">
-            <div class="pipeline-lane pipeline-lane--storage">
-              <div class="pipeline-lane__heading"><span>01 · SSD storage</span><small data-demo-read-status>idle</small></div>
-              <div class="ssd-pack" aria-label="Model pack on SSD">
-                <div class="ssd-pack__header"><b>weights.bin</b><span>manifest.json</span></div>
-                <div class="ssd-pack__layers">
-                  {Array.from({ length: 12 }, (_, index) => <span data-ssd-layer={index}><i></i><small>L{index + 1}</small></span>)}
-                </div>
-                <div class="ssd-pack__footer"><span data-demo-read-bytes>0 pack read requests</span><span>index → file span</span></div>
-                <div class="ssd-globals"><span>Global tensors</span><b>embedding</b><b>output head</b></div>
-              </div>
-              <div class="layer-record"><span>Selected manifest group</span><code data-demo-record>blocks.0.*</code><small>tensor name → codec, shape, offset, length</small></div>
-            </div>
-
-            <div class="pipeline-connector" data-pipeline-route="pack-provider" aria-hidden="true"><span data-demo-packet></span></div>
-
-            <div class="pipeline-lane pipeline-lane--cache">
-              <div class="pipeline-lane__heading"><span>02 · RAM cache</span><small data-demo-cache-status>bounded retention</small></div>
-              <div class="cache-rack">
-                {Array.from({ length: 6 }, (_, index) => <div class="cache-slot" data-cache-slot={index}><span>slot {index + 1}</span><b>empty</b></div>)}
-              </div>
-              <div class="prefetch-strip"><span class="prefetch-label">prefetch queue</span><span data-prefetch-item>empty</span><i></i><i></i><i></i></div>
-              <div class="provider-footnote" data-demo-provider-note>Cached model layers stay in RAM.</div>
-            </div>
-
-            <div class="pipeline-connector" data-pipeline-route="provider-compute" aria-hidden="true"><span data-demo-packet></span></div>
-
-            <div class="pipeline-lane pipeline-lane--compute">
-              <div class="pipeline-lane__heading"><span>03 · Stage and compute</span><small data-demo-compute-status>waiting</small></div>
-              <div class="compute-panel">
-                <div class="compute-stage" data-compute-step="prepare"><span class="stage-icon">A</span><div><b data-demo-prepare-title>Decode / prepare</b><small data-demo-stage-detail>prepare current layer for the backend</small></div><i></i></div>
-                <div class="compute-stage" data-compute-step="sync"><span class="stage-icon">B</span><div><b data-demo-sync-title>Install active layer</b><small data-demo-sync-detail>set current weights in the execution path</small></div><i></i></div>
-                <div class="compute-stage" data-compute-step="compute"><span class="stage-icon">C</span><div><b>Run RWKV block</b><small data-demo-compute-detail>time mix, channel mix, and layer state</small></div><i></i></div>
-              </div>
-              <div class="block-detail" aria-label="Operations inside the current block">
-                <div data-block-op="time-mix"><span>01</span><b>Time mix</b><small>previous activation + recurrent matrix</small></div>
-                <i aria-hidden="true">↓</i>
-                <div data-block-op="channel-mix"><span>02</span><b>Channel mix</b><small>feed-forward work + previous activation</small></div>
-                <i aria-hidden="true">↓</i>
-                <div data-block-op="commit"><span>03</span><b>Save state</b><small>save the updated state for each session</small></div>
-              </div>
-              <div class="rwkv-stack" aria-label="RWKV layer stack">
-                {Array.from({ length: 12 }, (_, index) => <div class="rwkv-layer" data-rwkv-layer={index}><b>L{index + 1}</b><span>TMix</span><span>CMix</span><i></i></div>)}
-              </div>
-              <div class="activation-flow"><span data-demo-activation>token activation → L1</span><b aria-hidden="true">→</b><span>next layer</span></div>
-              <div class="staging-meter"><span>active layer buffer</span><div><i data-demo-buffer></i></div><strong data-demo-buffer-label>idle</strong></div>
-              <div class="compute-footnote" data-demo-compute-note>CPU execution path. Device transfer staging applies only to supported accelerator configurations.</div>
-            </div>
-
-            <div class="pipeline-connector" data-pipeline-route="compute-state" aria-hidden="true"><span data-demo-packet></span></div>
-
-            <div class="pipeline-lane pipeline-lane--state">
-              <div class="pipeline-lane__heading"><span>04 · Recurrent state</span><small data-demo-state-status>resident</small></div>
-              <div class="state-panel">
-                <div class="state-visual">
-                  {Array.from({ length: 12 }, (_, index) => <span data-state-layer={index} aria-label={`State for layer ${index + 1}`}></span>)}
-                </div>
-                <strong data-demo-state-label>Session state ready</strong>
-                <small>each layer keeps its own recurrent state</small>
-              </div>
-              <div class="token-sessions" data-demo-session-list><span class="session-chip is-active">session 1 · state ready</span></div>
-              <div class="token-result"><span>output head · logits</span><b data-demo-result>waiting</b></div>
-            </div>
+        <div class="pipeline-lane pipeline-lane--compute">
+          <div class="pipeline-lane__heading"><span>03 · Stage and compute</span><small data-demo-compute-status>waiting</small></div>
+          <div class="compute-panel">
+            <div class="compute-stage" data-compute-step="prepare"><span class="stage-icon">A</span><div><b data-demo-prepare-title>Decode / prepare</b><small data-demo-stage-detail>prepare current layer for the backend</small></div><i></i></div>
+            <div class="compute-stage" data-compute-step="sync"><span class="stage-icon">B</span><div><b data-demo-sync-title>Install active layer</b><small data-demo-sync-detail>set current weights in the execution path</small></div><i></i></div>
+            <div class="compute-stage" data-compute-step="compute"><span class="stage-icon">C</span><div><b>Run RWKV block</b><small data-demo-compute-detail>time mix, channel mix, and layer state</small></div><i></i></div>
           </div>
-
-          <aside class="engine-demo__inspector" aria-label="Current engine event">
-            <div class="inspector-heading"><span>Execution trace</span><span data-demo-step-count>0 / 7</span></div>
-            <div class="trace-list">
-              <div class="trace-item" data-trace="manifest"><span>01</span><div><b>Find layer record</b><small>manifest supplies tensor names and file offsets</small></div><i></i></div>
-              <div class="trace-item" data-trace="read"><span>02</span><div><b>Read requested weights</b><small>fetch a pack span, or reuse resident, cached, or queued data</small></div><i></i></div>
-              <div class="trace-item" data-trace="prepare"><span>03</span><div><b>Check cache and prepare</b><small>reuse, decode, or keep supported weights packed</small></div><i></i></div>
-              <div class="trace-item" data-trace="install"><span>04</span><div><b>Install active weights</b><small>native path runs a layer-local graph</small></div><i></i></div>
-              <div class="trace-item" data-trace="time-mix"><span>05</span><div><b>Time mix</b><small>normalize activation, read prior state, run the recurrent attention step</small></div><i></i></div>
-              <div class="trace-item" data-trace="channel-mix"><span>06</span><div><b>Channel mix</b><small>add the residual, normalize, then run the feed-forward step</small></div><i></i></div>
-              <div class="trace-item" data-trace="commit"><span>07</span><div><b>Save state and release</b><small>advance all sessions; drop transient weights or retain them within the cap</small></div><i></i></div>
-            </div>
-            <p class="inspector-message" data-demo-message role="status">Choose a mode or setting, then run the next stage to begin.</p>
-            <div class="engine-log"><div class="engine-log__heading"><span>Recent events</span><span>simulated</span></div><ol data-demo-log><li>Engine ready. Choose a mode, then start the pass.</li></ol></div>
-          </aside>
-        </div>
-        <div class="overlap-timeline">
-          <div class="overlap-timeline__heading"><b data-demo-overlap>Read-ahead can overlap block work</b><span>stage order · no time scale</span></div>
-          <div class="overlap-timeline__grid" aria-label="Current layer execution and background read-ahead">
-            <span class="overlap-timeline__label">Stage</span>{['Find', 'Read', 'Prepare', 'Install', 'TMix', 'CMix', 'Save'].map((label) => <span class="overlap-timeline__label">{label}</span>)}
-            <span class="overlap-timeline__label">Block</span>{Array.from({ length: 7 }, (_, index) => <span class="timeline-cell" data-timeline-block={index}></span>)}
-            <span class="overlap-timeline__label">Read-ahead</span>{Array.from({ length: 7 }, (_, index) => <span class="timeline-cell timeline-cell--io" data-timeline-io={index}></span>)}
+          <div class="block-detail" aria-label="Operations inside the current block">
+            <div data-block-op="time-mix"><span>01</span><b>Time mix</b><small>previous activation + recurrent matrix</small></div>
+            <i aria-hidden="true">↓</i>
+            <div data-block-op="channel-mix"><span>02</span><b>Channel mix</b><small>feed-forward work + previous activation</small></div>
+            <i aria-hidden="true">↓</i>
+            <div data-block-op="commit"><span>03</span><b>Save state</b><small>save the updated state for each session</small></div>
           </div>
-          <p>Read-ahead begins during the current block. This example makes the queued spans ready before the next block asks for them.</p>
+          <div class="rwkv-stack" aria-label="RWKV layer stack">
+            {Array.from({ length: 12 }, (_, index) => <div class="rwkv-layer" data-rwkv-layer={index}><b>L{index + 1}</b><span>TMix</span><span>CMix</span><i></i></div>)}
+          </div>
+          <div class="activation-flow"><span data-demo-activation>token activation → L1</span><b aria-hidden="true">→</b><span>next layer</span></div>
+          <div class="staging-meter"><span>active layer buffer</span><div><i data-demo-buffer></i></div><strong data-demo-buffer-label>idle</strong></div>
+          <div class="compute-footnote" data-demo-compute-note>CPU execution path. Device transfer staging applies only to supported accelerator configurations.</div>
         </div>
-        <div class="engine-memory" aria-label="Illustrative engine memory ownership">
-          <div><span>Global weights</span><b>embedding + output head</b><small>prepared before this token pass</small></div>
-          <div><span>Retained block weights</span><b data-demo-retained>0 / 3 cache slots</b><div class="memory-slots" aria-hidden="true">{Array.from({ length: 12 }, () => <i data-memory-slot></i>)}</div></div>
-          <div><span>In-flight work</span><b data-demo-inflight>no active layer</b><small>active layer and read-ahead are additional</small></div>
-          <div><span>Session state</span><b data-demo-state-memory>1 × 12 layer states</b><small>separate state, shared weight sweep</small></div>
+
+        <div class="pipeline-connector" data-pipeline-route="compute-state" aria-hidden="true"><span data-demo-packet></span></div>
+
+        <div class="pipeline-lane pipeline-lane--state">
+          <div class="pipeline-lane__heading"><span>04 · Recurrent state</span><small data-demo-state-status>resident</small></div>
+          <div class="state-panel">
+            <div class="state-visual">
+              {Array.from({ length: 12 }, (_, index) => <span data-state-layer={index} aria-label={`State for layer ${index + 1}`}></span>)}
+            </div>
+            <strong data-demo-state-label>Session state ready</strong>
+            <small>each layer keeps its own recurrent state</small>
+          </div>
+          <div class="token-sessions" data-demo-session-list><span class="session-chip is-active">session 1 · state ready</span></div>
+          <div class="token-result"><span>output head · logits</span><b data-demo-result>waiting</b></div>
         </div>
       </div>
-      <p class="project-note">Illustrative 12-layer pass. Read-ahead and counters are simulated. <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/docs/BACKENDS.md" target="_blank" rel="noreferrer">Backend docs</a> · <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/docs/V1_STREAMING.md" target="_blank" rel="noreferrer">Streaming docs</a> · <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/rwkv_ssd/runtime/prefetch.py" target="_blank" rel="noreferrer">Read-ahead code</a>.</p>
-    </section>
 
-    <section class="project-section" aria-labelledby="rwkv-results-heading">
-      <div class="section-heading section-heading--row">
-        <div>
-          <p class="eyebrow">Measurement</p>
-        <h2 id="rwkv-results-heading">Weight loading</h2>
+      <aside class="engine-demo__inspector" aria-label="Current engine event">
+        <div class="inspector-heading"><span>Execution trace</span><span data-demo-step-count>0 / 7</span></div>
+        <div class="trace-list">
+          <div class="trace-item" data-trace="manifest"><span>01</span><div><b>Find layer record</b><small>manifest supplies tensor names and file offsets</small></div><i></i></div>
+          <div class="trace-item" data-trace="read"><span>02</span><div><b>Read requested weights</b><small>fetch a pack span, or reuse resident, cached, or queued data</small></div><i></i></div>
+          <div class="trace-item" data-trace="prepare"><span>03</span><div><b>Check cache and prepare</b><small>reuse, decode, or keep supported weights packed</small></div><i></i></div>
+          <div class="trace-item" data-trace="install"><span>04</span><div><b>Install active weights</b><small>native path runs a layer-local graph</small></div><i></i></div>
+          <div class="trace-item" data-trace="time-mix"><span>05</span><div><b>Time mix</b><small>normalize activation, read prior state, run the recurrent attention step</small></div><i></i></div>
+          <div class="trace-item" data-trace="channel-mix"><span>06</span><div><b>Channel mix</b><small>add the residual, normalize, then run the feed-forward step</small></div><i></i></div>
+          <div class="trace-item" data-trace="commit"><span>07</span><div><b>Save state and release</b><small>advance all sessions; drop transient weights or retain them within the cap</small></div><i></i></div>
         </div>
-        <p class="chart-context">One controlled comparison · 0.1B model</p>
+        <p class="inspector-message" data-demo-message role="status">Choose a mode or setting, then run the next stage to begin.</p>
+        <div class="engine-log"><div class="engine-log__heading"><span>Recent events</span><span>simulated</span></div><ol data-demo-log><li>Engine ready. Choose a mode, then start the pass.</li></ol></div>
+      </aside>
+    </div>
+    <div class="overlap-timeline">
+      <div class="overlap-timeline__heading"><b data-demo-overlap>Read-ahead can overlap block work</b><span>stage order · no time scale</span></div>
+      <div class="overlap-timeline__grid" aria-label="Current layer execution and background read-ahead">
+        <span class="overlap-timeline__label">Stage</span>{['Find', 'Read', 'Prepare', 'Install', 'TMix', 'CMix', 'Save'].map((label) => <span class="overlap-timeline__label">{label}</span>)}
+        <span class="overlap-timeline__label">Block</span>{Array.from({ length: 7 }, (_, index) => <span class="timeline-cell" data-timeline-block={index}></span>)}
+        <span class="overlap-timeline__label">Read-ahead</span>{Array.from({ length: 7 }, (_, index) => <span class="timeline-cell timeline-cell--io" data-timeline-io={index}></span>)}
       </div>
-
-      <div class="measurement" aria-labelledby="rwkv-benchmark-title">
-        <h3 id="rwkv-benchmark-title">Warm decode throughput</h3>
-        <div class="measurement__scroll"><table><thead><tr><th scope="col">Profile</th><th scope="col">Weight residency</th><th scope="col">Tokens/s</th></tr></thead><tbody>
-          <tr><th scope="row">F1</th><td>Read every layer on demand</td><td>50.98</td></tr>
-          <tr><th scope="row">F2</th><td>Two-layer working set</td><td>52.13</td></tr>
-          <tr><th scope="row">F3</th><td>Three selected layers retained</td><td>49.69</td></tr>
-          <tr><th scope="row">F4</th><td>Four selected layers retained</td><td>50.46</td></tr>
-          <tr class="measurement__reference"><th scope="row">RAM</th><td>All weights resident</td><td>53.07</td></tr>
-        </tbody></table></div>
-        <p>Native CPU, 0.1B model, 64 output tokens, five samples per profile. This compares residency strategies within one local setup; it does not establish performance across hardware or model sizes.</p>
-      </div>
-    </section>
-
-    <section class="project-section" aria-labelledby="rwkv-sessions-heading">
-      <div class="section-heading section-heading--row">
-        <div>
-          <p class="eyebrow">Measurement</p>
-        <h2 id="rwkv-sessions-heading">Multiple requests</h2>
-        </div>
-        <p class="chart-context">Same model pack · concurrent local sessions</p>
-      </div>
-      <div class="measurement" aria-labelledby="rwkv-sessions-chart-title">
-        <h3 id="rwkv-sessions-chart-title">Combined completion speed</h3>
-        <div class="measurement__scroll"><table><thead><tr><th scope="col">Requests</th><th scope="col">Relative throughput</th><th scope="col">Comparison</th></tr></thead><tbody>
-          <tr><th scope="row">1</th><td>0.92×</td><td>Sequential baseline</td></tr>
-          <tr><th scope="row">2</th><td>1.93×</td><td>Shared weight loading</td></tr>
-          <tr><th scope="row">4</th><td>3.52×</td><td>Shared weight loading</td></tr>
-        </tbody></table></div>
-        <p>Warm CPU test, 16 generated tokens per request. Ratios compare combined completion with running the same requests sequentially; paired output text matched.</p>
-      </div>
-    </section>
-
-
+      <p>Read-ahead begins during the current block. This example makes the queued spans ready before the next block asks for them.</p>
+    </div>
+    <div class="engine-memory" aria-label="Engine memory ownership">
+      <div><span>Global weights</span><b>embedding + output head</b><small>prepared before this token pass</small></div>
+      <div><span>Retained block weights</span><b data-demo-retained>0 / 3 cache slots</b><div class="memory-slots" aria-hidden="true">{Array.from({ length: 12 }, () => <i data-memory-slot></i>)}</div></div>
+      <div><span>In-flight work</span><b data-demo-inflight>no active layer</b><small>active layer and read-ahead are additional</small></div>
+      <div><span>Session state</span><b data-demo-state-memory>1 × 12 layer states</b><small>separate state, shared weight sweep</small></div>
+    </div>
+  </div>
+  <p class="project-note"><a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/docs/BACKENDS.md" target="_blank" rel="noreferrer">Backends</a> · <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/docs/V1_STREAMING.md" target="_blank" rel="noreferrer">Streaming</a> · <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/deploy/README.md" target="_blank" rel="noreferrer">O_DIRECT &amp; Colab</a></p>
+</section>

@@ -4,14 +4,23 @@ const TitleTag = embedded ? 'h2' : 'h1';
 ---
 <section class="project-hero" aria-labelledby="combat-project-heading">
   <div class="project-hero__copy">
-    <p class="eyebrow">Group project · Unreal Engine 5</p>
+    <p class="eyebrow">Unreal Engine 5 · C++ · PPO · Group Project</p>
     <TitleTag id="combat-project-heading" class="project-title">Combat Learning Agent</TitleTag>
-    <p class="project-hero__lead">A group project training an agent for real-time combat in Unreal Engine 5.</p>
-    <p>The team used Unreal's Learning Agents framework and PPO against a rule-based boss. Observations describe the fight; the policy selects movement and combat actions; rewards come from combat events and episode outcomes.</p>
+    <p class="project-hero__lead">Real-time melee combat agent trained with UE5 Learning Agents and PPO against a rule-based boss.</p>
     <div class="project-actions">
-      <a class="button button--primary" href="https://ericxucui.github.io/CombatLearningAgent/" target="_blank" rel="noreferrer">Open project site <span aria-hidden="true">↗</span></a>
-      <a class="button" href="https://github.com/EricXuCui/CombatLearningAgent" target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>
+      <a class="button button--primary" href="https://ericxucui.github.io/CombatLearningAgent/" target="_blank" rel="noreferrer">Project site <span aria-hidden="true">↗</span></a>
+      <a class="button" href="https://github.com/EricXuCui/CombatLearningAgent" target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span></a>
     </div>
-    <p class="project-credit">Group project with Eric Xu Cui and Matthew Tan Yin Sian. The original site has the training results, videos, and full team credits.</p>
+    <p class="project-credit">With Eric Xu Cui &amp; Matthew Tan Yin Sian.</p>
   </div>
+</section>
+
+<section class="project-section project-section--closing" aria-labelledby="combat-visual-heading">
+  <div class="section-heading">
+    <p class="eyebrow">Architecture</p>
+    <h2 id="combat-visual-heading">PPO training loop</h2>
+  </div>
+  <figure style="margin:0;max-width:60rem">
+    <img src="/images/combat-learning-agent.jpg" alt="PPO interaction framework for Combat Learning Agent" style="width:100%;height:auto;border:1px solid var(--line);border-radius:1rem;background:#000" />
+  </figure>
 </section>
