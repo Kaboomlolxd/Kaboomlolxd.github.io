@@ -63,7 +63,7 @@ body.home-screen .site-footer p {
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1.15fr) minmax(0, 0.9fr);
+  grid-template-rows: minmax(0, 1.06fr) minmax(0, 0.94fr);
   gap: 0.9rem;
   min-height: 0;
 }
@@ -121,6 +121,11 @@ body.home-screen .site-footer p {
 .bento-card__visual--contain img {
   object-fit: contain;
   object-position: center;
+}
+
+.bento-card__visual--black,
+.bento-card__visual--black img {
+  background: #000;
 }
 
 .bento-card__visual--ice,
@@ -236,10 +241,6 @@ body.home-screen .site-footer p {
   .bento-card--wide,
   .bento-card--third {
     grid-column: span 1;
-  }
-
-  .bento-card--wide:first-child {
-    grid-column: 1 / -1;
   }
 
   .bento-card__visual {

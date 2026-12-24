@@ -1,0 +1,268 @@
+---
+const { embedded = false } = Astro.props;
+const TitleTag = embedded ? 'h2' : 'h1';
+
+const profiles = [
+  { name: '486 one-shot', detail: '2,240 KiB RAM · diagnostic', size: '257.4 KiB', pct: 15.9, fill: 'primary' },
+  { name: '486 shell pipeline', detail: '3 MiB RAM · files & pipes', size: '304.8 KiB', pct: 18.8, fill: 'primary' },
+  { name: 'Linux 6.18 Minibase', detail: '4 MiB RAM · editing & tools', size: '538.6 KiB', pct: 33.3, fill: '' },
+  { name: 'Connected BusyBox', detail: '6 MiB RAM · DHCP, HTTP, XMODEM', size: '877.5 KiB', pct: 54.2, fill: '' },
+  { name: 'VGA desktop', detail: '6 MiB RAM · tabbed UI + demos', size: '1,007.4 KiB', pct: 62.3, fill: '' },
+  { name: 'x86-64 UEFI desktop', detail: '72 MiB OVMF · compressed USB', size: '1.58 MiB', pct: 100, fill: 'hatch' },
+];
+
+const chapters = [
+  { label: '0:00 Shell', seconds: 0 },
+  { label: '0:28 Snake', seconds: 28 },
+  { label: '1:00 Matrix', seconds: 60 },
+  { label: '1:12 2048', seconds: 72 },
+  { label: '1:24 Donut', seconds: 84 },
+  { label: '1:50 XMODEM', seconds: 110 },
+  { label: '1:56 VGA', seconds: 116 },
+];
+
+const gallery = [
+  {
+    src: '/images/tiny-linux-desktop.png',
+    width: 720,
+    height: 400,
+    alt: '486 RAM desktop showing Apps tab with Snake, Matrix rain, 2048, Donut, Plasma, and Pong.',
+    label: '486 RAM desktop (Apps tab)',
+    fit: 'contain',
+    bg: '#000',
+  },
+  {
+    src: '/images/tiny-linux-matrix.jpg',
+    width: 1280,
+    height: 928,
+    alt: 'Green Matrix rain animation running as a static i386 ELF uploaded over serial.',
+    label: 'Matrix rain (static i386 ELF)',
+    fit: 'contain',
+    bg: '#000',
+  },
+  {
+    src: '/images/tiny-linux-pong.jpg',
+    width: 1280,
+    height: 928,
+    alt: 'Direct-pixel VGA Pong running inside QEMU 486.',
+    label: 'VGA Pong (QEMU 486)',
+    fit: 'contain',
+    bg: '#000',
+  },
+  {
+    src: '/images/tiny-linux-cache-latency.png',
+    width: 1190,
+    height: 658,
+    alt: 'Dependent load latency curve across working sets from 4 KiB to 32 MiB measured by the UEFI cache lab.',
+    label: 'Cache lab · load latency',
+    fit: 'contain',
+    bg: '#fff',
+  },
+];
+---
+
+<section class="project-hero" aria-labelledby="tiny-linux-heading">
+  <div class="project-hero__copy">
+    <p class="eyebrow">Linux 6.1 / 6.18 · i386 &amp; x86-64 · musl · BusyBox · QEMU</p>
+    <TitleTag id="tiny-linux-heading" class="project-title">Tiny Serial Linux</TitleTag>
+    <p class="project-hero__lead">Diskless Linux boot images from 257.4 KiB to a 1.58 MiB UEFI desktop.</p>
+    <div class="project-actions">
+      <a class="button button--primary" href="https://github.com/Kaboomlolxd/Small-linux" target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <div class="rwkv-kpi-strip" role="list" aria-label="Measured highlights">
+    <div class="rwkv-kpi" role="listitem">
+      <span class="rwkv-kpi__value">257.4 KiB</span>
+      <span class="rwkv-kpi__label">Smallest bzImage</span>
+      <span class="rwkv-kpi__meta">486 one-shot diagnostic</span>
+    </div>
+    <div class="rwkv-kpi" role="listitem">
+      <span class="rwkv-kpi__value">2,240 KiB</span>
+      <span class="rwkv-kpi__label">Lowest passing RAM</span>
+      <span class="rwkv-kpi__meta">QEMU 486, no disk</span>
+    </div>
+    <div class="rwkv-kpi" role="listitem">
+      <span class="rwkv-kpi__value">304.8 KiB</span>
+      <span class="rwkv-kpi__label">Interactive shell</span>
+      <span class="rwkv-kpi__meta">Files, pipes · 3 MiB RAM</span>
+    </div>
+    <div class="rwkv-kpi" role="listitem">
+      <span class="rwkv-kpi__value">1.58 MiB</span>
+      <span class="rwkv-kpi__label">UEFI USB desktop</span>
+      <span class="rwkv-kpi__meta">x86-64 compressed image</span>
+    </div>
+  </div>
+</section>
+
+<section class="project-section project-section--demo" aria-labelledby="tiny-linux-demo-heading">
+  <div class="section-heading">
+    <p class="eyebrow">Demo</p>
+    <h2 id="tiny-linux-demo-heading">QEMU 486 showcase</h2>
+  </div>
+  <video
+    id="tiny-linux-video"
+    class="engine-demo-video"
+    src="/media/tiny-linux-showcase.mp4"
+    poster="/images/tiny-linux-donut.jpg"
+    width="1280"
+    height="928"
+    controls
+    playsinline
+    preload="metadata"
+    aria-label="Tiny Serial Linux showcase running shell commands, HTTP ELF downloads, serial games, XMODEM upload, and VGA demos in QEMU"
+  ></video>
+  <div class="tiny-chapters" aria-label="Jump to section">
+    {chapters.map((chapter) => (
+      <button type="button" class="tiny-chapter-btn" data-seek={chapter.seconds}>
+        {chapter.label}
+      </button>
+    ))}
+  </div>
+</section>
+
+<section class="project-section" aria-labelledby="tiny-linux-sizes-heading">
+  <div class="section-heading">
+    <p class="eyebrow">Measurements</p>
+    <h2 id="tiny-linux-sizes-heading">Boot image sizes</h2>
+  </div>
+  <div class="bench-card">
+    <div class="bench-card__head">
+      <h3>Complete boot payload</h3>
+      <span class="bench-card__badge">Pareto builds · XZ compressed</span>
+    </div>
+    <div class="bar-chart" role="list" aria-label="Boot image sizes across profiles">
+      {profiles.map((p) => (
+        <div class="bar-row" role="listitem">
+          <div class="bar-row__label">
+            {p.name}
+            <small>{p.detail}</small>
+          </div>
+          <div class="bar-row__track" aria-hidden="true">
+            <span
+              class:list={[
+                'bar-row__fill',
+                p.fill === 'primary' && 'bar-row__fill--primary',
+                p.fill === 'hatch' && 'bar-row__fill--hatch',
+              ]}
+              style={`--bar-pct: ${p.pct}%`}
+            ></span>
+          </div>
+          <div class="bar-row__value">{p.size}</div>
+        </div>
+      ))}
+    </div>
+    <div class="bar-legend" aria-hidden="true">
+      <span><i class="is-primary"></i>Minimal 486</span>
+      <span><i></i>Expanded 486</span>
+      <span><i class="is-hatch"></i>x86-64 USB image</span>
+    </div>
+  </div>
+</section>
+
+<section class="project-section project-section--closing" aria-labelledby="tiny-linux-gallery-heading">
+  <div class="section-heading">
+    <p class="eyebrow">Captures</p>
+    <h2 id="tiny-linux-gallery-heading">Screens &amp; measurements</h2>
+  </div>
+  <div class="tiny-gallery">
+    {gallery.map((item) => (
+      <figure>
+        <img
+          src={item.src}
+          width={item.width}
+          height={item.height}
+          alt={item.alt}
+          loading="lazy"
+          decoding="async"
+          style={`object-fit: ${item.fit}; object-position: center; background: ${item.bg};`}
+        />
+        <figcaption>{item.label}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<script>
+  const video = document.getElementById('tiny-linux-video') as HTMLVideoElement | null;
+  if (video) {
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-seek]')) {
+      btn.addEventListener('click', () => {
+        const seconds = Number(btn.dataset.seek ?? 0);
+        video.currentTime = seconds;
+        video.play().catch(() => {});
+      });
+    }
+  }
+</script>
+
+<style>
+  .tiny-chapters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+  }
+
+  #tiny-linux-video {
+    height: auto;
+    border-color: var(--line);
+    background: #000;
+  }
+
+  .tiny-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .tiny-gallery figure {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .tiny-gallery img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+  }
+
+  .tiny-gallery figcaption {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 44rem) {
+    .tiny-gallery {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .tiny-chapter-btn {
+    padding: 0.34rem 0.7rem;
+    border: 1px solid #353535;
+    border-radius: 999px;
+    background: rgba(6, 6, 6, 0.85);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+
+  .tiny-chapter-btn:hover {
+    border-color: #fff;
+    background: #141414;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tiny-chapter-btn {
+      transition: none;
+    }
+  }
+</style>

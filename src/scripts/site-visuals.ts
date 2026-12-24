@@ -2,13 +2,14 @@ const backgroundField = document.querySelector<HTMLElement>('.background-image-f
 const imageLayers = [...document.querySelectorAll<HTMLImageElement>('.background-image')];
 const backgroundUrls = backgroundField?.dataset.backgrounds?.split('|') ?? [];
 
-if (backgroundField && imageLayers.length === 2 && backgroundUrls.length > 1) {
+if (backgroundField && imageLayers.length === 2 && backgroundUrls.length > 0) {
   let imageIndex = 0;
   let activeLayer = 0;
   let timer = 0;
   let preloadTimer = 0;
   let pointerFrame = 0;
   let switchingImage = false;
+  const shouldRotate = backgroundUrls.length > 1;
 
   const updateParallax = (pointerX: number, pointerY: number) => {
     pointerFrame = 0;
@@ -18,7 +19,7 @@ if (backgroundField && imageLayers.length === 2 && backgroundUrls.length > 1) {
   };
 
   const rotateImage = async () => {
-    if (switchingImage || document.hidden) return;
+    if (!shouldRotate || switchingImage || document.hidden) return;
     switchingImage = true;
     const nextIndex = (imageIndex + 1) % backgroundUrls.length;
     const nextLayer = 1 - activeLayer;
@@ -54,7 +55,7 @@ if (backgroundField && imageLayers.length === 2 && backgroundUrls.length > 1) {
   };
 
   const start = () => {
-    if (document.hidden || timer) return;
+    if (!shouldRotate || document.hidden || timer) return;
     timer = window.setTimeout(rotateImage, 15000);
   };
 
