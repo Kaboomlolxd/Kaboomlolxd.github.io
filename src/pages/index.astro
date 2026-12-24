@@ -21,9 +21,9 @@ import '../styles/global.css';
         />
         <ProjectCard
           title="Local Music Library"
-          description="A Windows music library for saved links and playlists, with SQLite storage, browser extension capture, and playback through a reused browser tab."
+          description="A unified local YouTube & Bilibili library with key-free MusicBrainz enrichment, SQL-backed smart grouping, cross-script cover/duplicate detection, automated subscriptions, and a Chrome/Firefox playback extension—built to stay fast at 50k+ tracks."
           href="/projects/local-music-library/"
-          tags={['Windows', 'SQLite', 'Browser extension']}
+          tags={['Python', 'FastAPI', 'SQLite', 'JavaScript', 'MusicBrainz', 'Browser extension']}
           mediaSlots={[{ kind: 'image', src: '/images/local-music-library-home.png', alt: 'Local Music Library dashboard and playback queue', label: 'Dashboard and queue' }]}
         />
         <ProjectCard
@@ -39,6 +39,13 @@ import '../styles/global.css';
           href="/projects/combat-learning-agent/"
           tags={['Group project', 'Unreal Engine 5', 'C++', 'Reinforcement learning']}
           mediaSlots={[{ kind: 'image', src: '/images/combat-learning-agent.jpg', alt: 'PPO interaction framework for the Combat Learning Agent', label: 'Agent interaction framework' }]}
+        />
+        <ProjectCard
+          title="ImageSplit"
+          description="A modular image-to-layer decomposition tool that splits flat raster images into named, editable PNG, PSD, and OpenRaster layers with edge auditing and mask refinement."
+          href="/projects/imagesplit/"
+          tags={['Python', 'Computer Vision', 'VLM', 'PSD / OpenRaster']}
+          mediaSlots={[{ kind: 'image', src: '/images/imagesplit-preview.png', alt: 'Separated eye highlight, white, iris, and lash layers produced by ImageSplit', label: 'Fine eye-part layer separation' }]}
         />
       </div>
     </section>
