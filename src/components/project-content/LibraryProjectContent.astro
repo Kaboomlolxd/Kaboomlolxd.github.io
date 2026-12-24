@@ -2,15 +2,17 @@
 const { embedded = false } = Astro.props;
 const TitleTag = embedded ? 'h2' : 'h1';
 const media = [
-  { src: '/images/local-music-library-home.png', alt: 'Local Music Library dashboard.', label: 'Dashboard and queue' },
-  { src: '/images/local-music-library-library.png', alt: 'Local Music Library library view.', label: 'Library filters and ratings' },
-  { src: '/images/local-music-library-subscriptions.png', alt: 'Local Music Library subscriptions view.', label: 'Subscriptions' },
+  { src: '/images/local-music-library-groups-genres.png', alt: 'Music Playlist Manager Groups tab showing genres across YouTube and Bilibili tracks with Open, Play, and Smart Playlist actions.', label: 'Groups tab · Genres' },
+  { src: '/images/local-music-library-groups-versions.png', alt: 'Music Playlist Manager Groups tab showing Song versions linked by MusicBrainz work ID across YouTube and Bilibili.', label: 'Groups tab · Song versions' },
+  { src: '/images/local-music-library-home.png', alt: 'Music Playlist Manager dashboard.', label: 'Dashboard and queue' },
+  { src: '/images/local-music-library-library.png', alt: 'Music Playlist Manager library view.', label: 'Library filters and ratings' },
+  { src: '/images/local-music-library-subscriptions.png', alt: 'Music Playlist Manager subscriptions view.', label: 'Subscriptions' },
 ];
 ---
 <section class="project-hero" aria-labelledby="library-project-heading">
   <div class="project-hero__copy">
     <p class="eyebrow">Project · 2024 – Present · Local desktop tool</p>
-    <TitleTag id="library-project-heading" class="project-title">Local Music Library</TitleTag>
+    <TitleTag id="library-project-heading" class="project-title">Music Playlist Manager</TitleTag>
     <p class="project-hero__lead">A unified local YouTube and Bilibili library designed to actually organize large, messy collections—without cloud lock-in or downloading media.</p>
     <p>Combines a local FastAPI + SQLite dashboard with a paired Chrome and Firefox/Zen extension. It brings resilient bulk imports, automated upload subscriptions, key-free MusicBrainz metadata enrichment, SQL-backed smart grouping, explainable cross-script cover and duplicate detection, and seamless unified queue playback into one fast, backup-safe workspace.</p>
     <div class="project-actions">
