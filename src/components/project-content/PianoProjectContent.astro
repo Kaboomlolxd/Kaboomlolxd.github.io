@@ -121,10 +121,10 @@ const gallery = [
     <article class="proj-brief__card proj-brief__card--accent">
       <h3>Notable details</h3>
       <ul class="proj-bullets">
-        <li><strong>Same frontend on web &amp; desktop:</strong> Both browser and Tauri 2 Windows builds share the exact same Svelte/Pixi UI and ruleset. Desktop replaces Web MIDI and Web Audio with Rust <code>midir</code> input (7-probe clock sync every 30 s) and Rodio/CPAL sampled piano (8 samples, 256-voice cap, no bundled Node process).</li>
-        <li><strong>UI decoupled from timing:</strong> One playback clock drives notes, scrolling, holds, and judgement so UI redraws do not delay scoring.</li>
-        <li><strong>Automatic hand &amp; finger estimates:</strong> A worker runs adapted HAN(N)DS hand tracking and PianoPlayer geometry search for suggestions; authored annotations take priority.</li>
-        <li><strong>Recorded input replays:</strong> Saves actual key strikes, velocities, and original judgements at 0.1 ms deltas, zlib-compressed in a worker (capped at 128 MiB globally, 50 per chart).</li>
+        <li><strong>Shared web &amp; Rust desktop build:</strong> One Svelte/TypeScript/Pixi codebase compiles for both browsers and a Tauri 2 Windows app. Desktop swaps in Rust <code>midir</code> MIDI (timestamped before IPC, 7-probe clock sync every 30 s) and Rodio/CPAL sampled piano (8 samples, 256 voices).</li>
+        <li><strong>Two renderers off one clock:</strong> Falling notes and scrolling VexFlow grand-staff notation share one monotonic playback clock, with UI redraws decoupled so rendering doesn't delay judgement.</li>
+        <li><strong>Auto hand &amp; fingering worker:</strong> Runs adapted HAN(N)DS hand tracking and PianoPlayer geometry search in a background worker; manual chart annotations override estimates.</li>
+        <li><strong>Compact replays &amp; testing:</strong> Records actual key strikes, velocities, and original judgements at 0.1 ms deltas with worker zlib (capped at 128 MiB / 50 per chart), tested with Vitest, <code>fast-check</code> fuzzing, and Stryker mutation tests.</li>
       </ul>
     </article>
   </div>

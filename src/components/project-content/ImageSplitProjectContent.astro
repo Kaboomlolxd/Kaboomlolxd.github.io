@@ -140,10 +140,10 @@ const gallery = [
     <article class="proj-brief__card proj-brief__card--accent">
       <h3>Notable details</h3>
       <ul class="proj-bullets">
-        <li><strong>Pixel-exact recomposition:</strong> Stacking all 70 layers from the reference PSD matches the source image with 0 differing pixels, and every source pixel belongs to one owner.</li>
-        <li><strong>Edge unmixing &amp; seam ink:</strong> <code>--proposal-soft-edges</code> splits two-layer anti-aliased boundaries into a translucent top edge over the lower fill (optionally guided by ViTMatte), while <code>--proposal-ink</code> routes ridge lines to review, the front part, or a Line Art layer.</li>
-        <li><strong>Ownership audit &amp; review layer:</strong> Resolves enclosed specks and thin gaps using nearby colors; disputed pixels stay in an explicit <em>Needs Review</em> layer instead of getting merged silently.</li>
-        <li><strong>Verified small underdraw &amp; blend split:</strong> Validates compact occlusions (like skin behind the mouth) individually. <code>--decompose-parts</code> can also separate base color, Multiply shading, Linear Dodge highlights, and ink.</li>
+        <li><strong>Single-owner 0 px diff:</strong> Every pixel in the 70-layer reference PSD belongs to one source owner, and restacking all layers matches the source image with 0 differing pixels.</li>
+        <li><strong>Anti-aliased edge unmixing:</strong> <code>--proposal-soft-edges</code> splits two-layer boundaries into a translucent top edge over the lower fill (optionally guided by ViTMatte) instead of leaving fringes; <code>--proposal-ink</code> routes ridge lines separately.</li>
+        <li><strong>Graph cuts &amp; explicit review layer:</strong> Uses float16 probability maps from SAM archives to cut along ink and color edges, cleans up enclosed specks and thin gaps, and keeps disputed pixels in a <em>Needs Review</em> layer.</li>
+        <li><strong>Underdraw &amp; blend separation:</strong> Validates compact occlusions (like skin behind the mouth) individually, and <code>--decompose-parts</code> splits parts into base color, Multiply shading, Linear Dodge highlights, and ink.</li>
       </ul>
     </article>
   </div>

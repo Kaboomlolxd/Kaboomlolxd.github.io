@@ -168,11 +168,10 @@ const gallery = [
     <article class="proj-brief__card proj-brief__card--accent">
       <h3>Notable details</h3>
       <ul class="proj-bullets">
-        <li><strong>Full boot sizes:</strong> Numbers count the whole <code>bzImage</code> or compressed USB image (setup header, XZ stream, decompressor, and rootfs). Each build writes a section breakdown to <code>size-audit.json</code>.</li>
-        <li><strong>Cache-as-RAM check:</strong> <code>check-car-window.py</code> compares the early contiguous memory range (<code>init_size</code>: 764 KiB one-shot, 872 KiB shell) against a target board's cache window.</li>
-        <li><strong>Upload and run programs in RAM:</strong> Connected 486 builds get an IP over NE2000 DHCP and run static i386 <code>ET_EXEC</code> binaries (Snake, Matrix, 2048, Donut) fetched by HTTP or sent over XMODEM on <code>ttyS0</code>.</li>
-        <li><strong>Automated checks:</strong> Python scripts boot every image in QEMU to verify file I/O, two-process pipes (<code>cat /demo.txt | wc -c</code>), XMODEM uploads, and UEFI boot logs.</li>
-        <li><strong>Cache latency build:</strong> An archived UEFI image runs pointer-chasing sweeps from 4 KiB to 32 MiB and compares 4 KiB pages against transparent huge pages.</li>
+        <li><strong>Section-level size audits:</strong> Every build outputs <code>size-audit.json</code> splitting real-mode setup, entry stub, XZ stream, decompressor, and kernel sections. Sizes count the whole <code>bzImage</code> or compressed USB image, not just a stripped ELF.</li>
+        <li><strong>Pre-DRAM memory check:</strong> <code>check-car-window.py</code> compares each compact kernel's contiguous <code>init_size</code> (764 KiB one-shot, 872 KiB shell) against a board's Cache-as-RAM window.</li>
+        <li><strong>Net/serial app loading in RAM:</strong> Connected 486 builds grab a lease via NE2000 DHCP and run static i386 <code>ET_EXEC</code> binaries (Snake, Matrix, 2048, Donut) fetched over HTTP or uploaded via XMODEM on <code>ttyS0</code>.</li>
+        <li><strong>Automated QEMU checks &amp; cache lab:</strong> Python runners verify file I/O, two-process pipes (<code>cat /demo.txt | wc -c</code>), XMODEM transfers, and UEFI boot logs. An archived 1.62 MiB UEFI build measures random vs. sequential load latency from 4 KiB to 32 MiB (4 KiB pages vs. transparent huge pages).</li>
       </ul>
     </article>
   </div>

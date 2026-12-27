@@ -110,7 +110,7 @@ const implGallery = [
 
     <figure class="proj-hero__media">
       <img
-        src="/images/combat-agent-better-poster.jpg"
+        src="/images/combat-fighting.jpg"
         width="1280"
         height="720"
         alt="Trained PPO combat agent fighting the rule-based sword boss inside Unreal Engine 5"
@@ -161,9 +161,10 @@ const implGallery = [
     <article class="proj-brief__card proj-brief__card--accent">
       <h3>Notable details</h3>
       <ul class="proj-bullets">
-        <li><strong>Same controls as a player:</strong> Actions go through the existing C++ character functions (<code>MoveForward</code>, <code>Roll</code>, attacks, block) with normal stamina and animation checks. The policy cannot directly overwrite animation or combat state.</li>
-        <li><strong>Iterated past the showcase build:</strong> The initial showcase version did not win reliably. Later changes to reward shaping, action timing, memory settings, and run length brought the recorded eval up to 98 wins out of 100.</li>
-        <li><strong>Open eval log:</strong> Every run—including the two losses where the boss survived on 10 HP—is in the published CSV.</li>
+        <li><strong>Compact 11-signal observation space:</strong> Feeds the PPO network 7 boss values (<code>Distance</code>, <code>TargetHP</code>, behavior flags, <code>TargetIsAttacking</code>, <code>TargetIsInjury</code>, <code>AttackWillHit</code>, <code>TargetCanAttack</code>) and 4 self values (<code>Speed</code>, <code>Stamina</code>, <code>SelfIsInjury</code>, <code>CanPerformAction</code>) instead of raw pixels.</li>
+        <li><strong>Reward shaping:</strong> Combines enemy/self damage, distance shaping, a <code>-0.003</code> per-tick penalty to discourage stalling, bonuses for successful dodges and rolls, and win/loss terminal rewards.</li>
+        <li><strong>What broke training:</strong> Short action intervals made the policy twitch rapidly between moves, and enabling memory hurt active engagement in several runs. Adjusting both and training to ~6k steps got average return climbing while fight duration dropped.</li>
+        <li><strong>Consistent low-damage wins:</strong> In 100 recorded eval duels, the agent won 98 (23 without taking a hit, 57 finishing with 70+ HP). Both losses left the boss at 10 HP.</li>
       </ul>
     </article>
   </div>

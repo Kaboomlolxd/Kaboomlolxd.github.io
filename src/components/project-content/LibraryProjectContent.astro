@@ -139,10 +139,10 @@ const media = [
     <article class="proj-brief__card proj-brief__card--accent">
       <h3>Notable details</h3>
       <ul class="proj-bullets">
-        <li><strong>MusicBrainz grouping:</strong> Cleans title noise while preserving CJK/Unicode, deduplicates duplicate YT/Bilibili copies before querying MusicBrainz WS/2 (no API key, 1.05 s rate limit), and links covers, remixes, and reuploads by <code>musicbrainz_work_id</code>.</li>
-        <li><strong>Cross-site queue handoff:</strong> Plays YouTube embeds inside the dashboard and moves Bilibili items (and anything queued after them) into one reusable background browser tab via the Chrome or Firefox/Zen extension.</li>
-        <li><strong>Safe imports &amp; edits:</strong> Manual metadata overrides are never overwritten by refreshes, partial provider scans never remove mirror entries, relation matches require review, and deletions go through Trash with undo and validated backups.</li>
-        <li><strong>Built for large libraries:</strong> Indexed SQLite <code>GROUP BY</code> queries, 60-card pagination, <code>AbortController</code> request cancellation, and <code>content-visibility: auto</code> keep the UI responsive at 50k+ tracks.</li>
+        <li><strong>50k-track SQLite tuning:</strong> Moving grouping into indexed SQL <code>GROUP BY</code> + <code>COUNT(*) OVER()</code> with 60-card pagination hit 60–122 ms across 335k metadata rows, and running exact ID matches before fuzzy indexing sped up <code>suggest_relations(500)</code> from 2,298 ms to 489 ms (4.7×).</li>
+        <li><strong>Cross-language cover &amp; remix linking:</strong> Cleans title noise while keeping CJK/Unicode, deduplicates YT/Bilibili copies before querying MusicBrainz WS/2 (rate-limited at 1.05 s, no API key), and links versions across languages via <code>musicbrainz_work_id</code>.</li>
+        <li><strong>Cross-site playback via extension:</strong> Plays YouTube embeds in the dashboard and hands Bilibili tracks (and anything queued after them) to one reusable background tab via the Chrome / Firefox / Zen extension over WebSocket.</li>
+        <li><strong>Resilient sync &amp; backups:</strong> Per-source import errors don't stop a batch, incomplete scans never wipe mirror playlists, manual overrides survive refreshes, and deletions go through Trash with undo and validated backups.</li>
       </ul>
     </article>
   </div>

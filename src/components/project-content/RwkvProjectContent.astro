@@ -86,10 +86,10 @@ const sections = [
     <article class="proj-brief__card proj-brief__card--accent">
       <h3>Notable details</h3>
       <ul class="proj-bullets">
-        <li><strong>Grouped <code>O_DIRECT</code> &amp; read-ahead:</strong> Cuts syscalls from 17,761 to 3,061 on Qwen 3.5 0.8B (UD-IQ2_XXS), going from 8.57 to 10.50 tok/s (2.93 GB/s, 75% of the T4 VM's raw disk limit). Adding n-gram lookup reaches 15.49 tok/s on repetitive text by cutting total reads from 42.4 to 21.7 GB.</li>
-        <li><strong>Separate cache accounting:</strong> Tracks owned heap memory (<code>provider_cache_bytes</code>) separately from file-backed <code>mmap</code> pages (<code>provider_mmap_bytes</code>), and uses <code>O_DIRECT</code> or eviction probes to test cold disk reads.</li>
-        <li><strong>Packed-only <code>SG8</code> in <code>rwkv.cpp</code>:</strong> Keeps 2-D matrices shape-only in GGML and uploads grouped-U8 records from the provider, reusing per-input group sums across rows (0.1B KL &lt; 0.005).</li>
-        <li><strong>Single-slab Arc uploads &amp; batching:</strong> On Intel Arc 140V, merging 2,116 per-tensor copies into 64 layer slabs cut median 2.9B 1-token HTTP time from 4.04 s to 1.94 s. On CPU, layer-outer batching runs 2 sessions in one pass (2.67–3.27 aggregate tok/s vs. 1.34–1.60 separately on 0.1B).</li>
+        <li><strong>Past the 1-pass SSD limit:</strong> Grouping reads and adding read-ahead cut Qwen 3.5 0.8B (UD-IQ2_XXS) syscalls from 17,761 to 3,061 (8.57 → 10.50 tok/s, 75% of the T4 VM's raw disk limit). Speculative n-gram lookup hits 15.49 tok/s on repetitive text by halving disk reads (42.4 → 21.7 GB).</li>
+        <li><strong>Custom <code>SG8</code> native kernel in <code>rwkv.cpp</code>:</strong> Keeps 2-D matrices shape-only in GGML, streams packed grouped-U8 weights from the provider, and reuses per-input group sums across output rows (0.1B parity KL &lt; 0.005).</li>
+        <li><strong>Cold-read measurement:</strong> Tracks owned heap memory (<code>provider_cache_bytes</code>) separately from file-backed <code>mmap</code> pages (<code>provider_mmap_bytes</code>), using <code>O_DIRECT</code> or eviction probes so page cache cannot mask disk cost.</li>
+        <li><strong>Arc slab transfers &amp; shared sweeps:</strong> Merging 2,116 blocking Arc 140V H2D copies into 64 layer slabs cut 2.9B 1-token HTTP time from 4.04 s to 1.94 s. On CPU, layer-outer batching runs 2 sessions per weight sweep (2.67–3.27 vs. 1.34–1.60 tok/s on 0.1B).</li>
       </ul>
     </article>
   </div>
