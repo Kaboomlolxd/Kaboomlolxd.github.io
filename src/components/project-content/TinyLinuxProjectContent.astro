@@ -6,11 +6,10 @@ const TitleTag = embedded ? 'h2' : 'h1';
 
 const sections = [
   { id: 'overview', label: 'Overview' },
-  { id: 'special', label: "Why it's special" },
   { id: 'demo', label: 'Demo' },
   { id: 'sizes', label: 'Boot sizes' },
-  { id: 'captures', label: 'Captures' },
-  { id: 'details', label: 'Technical details' },
+  { id: 'captures', label: 'Screenshots' },
+  { id: 'details', label: 'Build & limits' },
 ];
 
 const profiles = [
@@ -38,8 +37,8 @@ const gallery = [
     width: 720,
     height: 400,
     alt: '486 RAM desktop showing Apps tab with Snake, Matrix rain, 2048, Donut, Plasma, and Pong.',
-    label: '486 RAM desktop · Apps tab',
-    caption: 'Keyboard-driven tabbed desktop running inside 6 MiB RAM, loading static i386 ELFs directly into memory.',
+    label: '486 RAM desktop (Apps tab)',
+    caption: 'Keyboard-driven desktop in 6 MiB RAM that loads static i386 ELF apps into memory.',
     fit: 'contain',
     bg: '#000',
   },
@@ -48,8 +47,8 @@ const gallery = [
     width: 800,
     height: 460,
     alt: 'x86-64 UEFI RAM desktop Home screen showing kernel 6.1.192 x86_64, EFI VGA display, and keyboard shortcuts.',
-    label: 'x86-64 UEFI desktop · Home',
-    caption: 'Disposable Linux 6.1.192 x86-64 workbench packaged as a 1.58 MiB compressed FAT32 USB image (72 MiB OVMF).',
+    label: 'x86-64 UEFI desktop (Home)',
+    caption: 'Linux 6.1.192 x86-64 packed as a 1.58 MiB compressed FAT32 USB image (72 MiB OVMF).',
     fit: 'contain',
     bg: '#000',
   },
@@ -58,8 +57,8 @@ const gallery = [
     width: 1280,
     height: 800,
     alt: 'Colorful pixel plasma shader demo loaded as a USB app on the x86-64 UEFI framebuffer desktop.',
-    label: 'UEFI USB app · Plasma',
-    caption: 'Software-rendered framebuffer plasma imported from the USB TINYAPPS directory into RAM.',
+    label: 'UEFI USB app (Plasma)',
+    caption: 'Framebuffer plasma imported from the USB TINYAPPS directory into RAM.',
     fit: 'contain',
     bg: '#000',
   },
@@ -68,8 +67,8 @@ const gallery = [
     width: 1280,
     height: 928,
     alt: 'Green Matrix rain animation running as a static i386 ELF uploaded over serial.',
-    label: 'Matrix rain · static i386 ELF',
-    caption: 'Standalone static executable transferred over XMODEM serial and run directly from tmpfs.',
+    label: 'Matrix rain (static i386 ELF)',
+    caption: 'Static executable uploaded over XMODEM serial and run from tmpfs.',
     fit: 'contain',
     bg: '#000',
   },
@@ -78,8 +77,8 @@ const gallery = [
     width: 1280,
     height: 928,
     alt: 'Direct-pixel VGA Pong running inside QEMU 486.',
-    label: 'VGA Pong · QEMU 486',
-    caption: 'Direct-pixel VGA game rendered without X11, Wayland, or a GPU driver.',
+    label: 'VGA Pong (QEMU 486)',
+    caption: 'Direct-pixel VGA game with no X11, Wayland, or GPU driver.',
     fit: 'contain',
     bg: '#000',
   },
@@ -88,7 +87,7 @@ const gallery = [
     width: 1190,
     height: 658,
     alt: 'Dependent load latency curve across working sets from 4 KiB to 32 MiB measured by the UEFI cache lab.',
-    label: 'Cache lab · load latency curve',
+    label: 'Cache lab (load latency)',
     caption: 'Core Ultra 7 258V KVM sweep: 1.54 ns at 4 KiB, 12.59 ns at 4 MiB, 124.45 ns at 32 MiB (3.83 ns sequential).',
     fit: 'contain',
     bg: '#fff',
@@ -101,17 +100,17 @@ const gallery = [
     <div class="proj-hero__copy">
       <p class="proj-eyebrow">Linux 6.1 &amp; 6.18 · i386 &amp; x86-64 · musl · BusyBox · QEMU</p>
       <TitleTag id="tiny-linux-heading" class="proj-title">Tiny Serial Linux</TitleTag>
-      <p class="proj-lead">A ladder of diskless, reproducible Linux boot images scaling from a 257.4 KiB 486 diagnostic kernel to a 1.58 MiB x86-64 UEFI framebuffer desktop.</p>
+      <p class="proj-lead">Diskless Linux boot images for QEMU and x86-64 UEFI, from a 257.4 KiB one-shot kernel up to a 1.58 MiB RAM desktop.</p>
       <ul class="proj-hero__chips">
         <li>XZ Pareto builds</li>
-        <li>Static musl / i386 ELFs</li>
-        <li>XMODEM &amp; HTTP app loading</li>
+        <li>Static i386 ELFs</li>
+        <li>XMODEM &amp; HTTP upload</li>
         <li>Cache-as-RAM checker</li>
         <li>UEFI OVMF + KVM</li>
       </ul>
       <div class="proj-hero__actions">
         <a class="button button--primary" href="https://github.com/Kaboomlolxd/Small-linux" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
-        <a class="button" href="#demo">Watch QEMU showcase</a>
+        <a class="button" href="#demo">Watch showcase</a>
         <a class="button" href="#sizes">Boot sizes</a>
       </div>
     </div>
@@ -123,9 +122,8 @@ const gallery = [
         height="400"
         alt="Tiny Serial Linux 486 RAM desktop showing Apps tab"
         fetchpriority="high"
-        decoding="async"
       />
-      <figcaption>486 RAM desktop running inside 6 MiB with zero disk attached.</figcaption>
+      <figcaption>486 RAM desktop in 6 MiB with no disk attached.</figcaption>
     </figure>
   </div>
 
@@ -133,22 +131,22 @@ const gallery = [
     <div class="proj-kpi" role="listitem">
       <span class="proj-kpi__value">257.4 KiB</span>
       <span class="proj-kpi__label">Smallest bzImage</span>
-      <span class="proj-kpi__meta">486 one-shot diagnostic (263,584 B)</span>
+      <span class="proj-kpi__meta">486 one-shot (263,584 B)</span>
     </div>
     <div class="proj-kpi" role="listitem">
       <span class="proj-kpi__value">2,240 KiB</span>
       <span class="proj-kpi__label">Lowest passing RAM</span>
-      <span class="proj-kpi__meta">QEMU 486, no disk or swap</span>
+      <span class="proj-kpi__meta">QEMU 486, no disk</span>
     </div>
     <div class="proj-kpi" role="listitem">
       <span class="proj-kpi__value">304.8 KiB</span>
       <span class="proj-kpi__label">Interactive shell</span>
-      <span class="proj-kpi__meta">Files, redirection &amp; pipes · 3 MiB</span>
+      <span class="proj-kpi__meta">Files &amp; pipes · 3 MiB RAM</span>
     </div>
     <div class="proj-kpi" role="listitem">
       <span class="proj-kpi__value">1.58 MiB</span>
       <span class="proj-kpi__label">UEFI USB desktop</span>
-      <span class="proj-kpi__meta">x86-64 compressed FAT32 image</span>
+      <span class="proj-kpi__meta">x86-64 compressed image</span>
     </div>
   </div>
 </section>
@@ -158,61 +156,23 @@ const gallery = [
 <section id="overview" class="proj-section" tabindex="-1" aria-labelledby="tiny-overview-heading">
   <div class="proj-section__head">
     <div class="proj-section__titles">
-      <p class="proj-eyebrow">What it is</p>
-      <h2 id="tiny-overview-heading">Real Linux stripped down to kilobytes</h2>
+      <h2 id="tiny-overview-heading">Overview</h2>
     </div>
   </div>
   <div class="proj-brief">
     <article class="proj-brief__card">
-      <h3>What this project is about</h3>
-      <p>Tiny Serial Linux builds a complete family of diskless, RAM-only Linux systems for both 32-bit 486 QEMU targets and modern 64-bit UEFI machines. Every image boots straight into memory with no hard drive, no package manager, and no persistent filesystem—powering off wipes every change.</p>
-      <p>Instead of one stunt binary, it treats footprint as a controlled engineering ladder: start at a 257.4 KiB kernel that prints its identity over COM1 and reboots, then selectively add an interactive shell with pipes, a Linux 6.18 offline Minibase workbench, DHCP/HTTP networking with XMODEM ELF uploads, a VGA desktop with games, and finally a bootable x86-64 UEFI USB image.</p>
+      <h3>What it does</h3>
+      <p>Tiny Serial Linux builds small, diskless Linux images that boot straight into RAM under QEMU or x86-64 UEFI. Everything disappears on reboot because there is no disk or persistent filesystem.</p>
+      <p>The repo keeps several profiles at different sizes: a 257.4 KiB kernel that prints its version over serial and exits, a 304.8 KiB shell that supports files and pipes, a Linux 6.18 Minibase workbench, a connected BusyBox image with DHCP/HTTP and XMODEM upload, a VGA desktop with small games, and a 1.58 MiB UEFI USB desktop.</p>
     </article>
     <article class="proj-brief__card proj-brief__card--accent">
-      <h3>Why it's special</h3>
+      <h3>Notable details</h3>
       <ul class="proj-bullets">
-        <li><strong>Complete-payload honesty:</strong> Every size counts the entire bootable <code>bzImage</code> or compressed USB image—including setup header, XZ decompressor, kernel, and rootfs—not just a cherry-picked stripped ELF.</li>
-        <li><strong>Pre-DRAM Cache-as-RAM analysis:</strong> Includes <code>check-car-window.py</code> to verify whether each image's contiguous <code>init_size</code> (764 KiB one-shot, 872 KiB shell) actually fits inside a board's cache-backed window.</li>
-        <li><strong>Live RAM app loading:</strong> Connected builds pull ordinary static i386 <code>ET_EXEC</code> binaries (Snake, Matrix, 2048, Donut) into RAM over HTTP or XMODEM serial and execute them directly.</li>
-        <li><strong>Built-in hardware cache lab:</strong> An archived UEFI build measures dependent random vs. sequential load latency across 4 KiB to 32 MiB working sets, even comparing 4 KiB pages against transparent huge pages.</li>
-      </ul>
-    </article>
-  </div>
-</section>
-
-<section id="special" class="proj-section" tabindex="-1" aria-labelledby="tiny-special-heading">
-  <div class="proj-section__head">
-    <div class="proj-section__titles">
-      <p class="proj-eyebrow">Engineering highlights</p>
-      <h2 id="tiny-special-heading">What went into cutting every kilobyte</h2>
-    </div>
-  </div>
-  <div class="proj-cards">
-    <article class="proj-card">
-      <span class="proj-card__num">01 · Pareto tuning</span>
-      <h3>Measured byte budgets</h3>
-      <p>Each build tracks an exact <code>size-audit.json</code> breakdown across real-mode setup, protected-mode entry stub, XZ stream, decompressor text, and kernel ELF sections so regressions cannot hide inside alignment padding.</p>
-      <ul class="proj-card__chips">
-        <li>XZ compressed</li>
-        <li>Fixed 0x100000 load</li>
-      </ul>
-    </article>
-    <article class="proj-card">
-      <span class="proj-card__num">02 · Zero-disk apps</span>
-      <h3>Serial &amp; HTTP ELF execution</h3>
-      <p>The connected BusyBox workbench brings up an emulated NE2000 PCI NIC via DHCP (<code>udhcpc</code>), downloads static i386 ELF games over HTTP, or accepts binary uploads over XMODEM right on <code>ttyS0</code>.</p>
-      <ul class="proj-card__chips">
-        <li>NE2000 DHCP</li>
-        <li>XMODEM serial</li>
-      </ul>
-    </article>
-    <article class="proj-card">
-      <span class="proj-card__num">03 · Automated proof</span>
-      <h3>Reproducible smoke tests</h3>
-      <p>Python runners boot every profile under QEMU, verify real file creation and two-process pipes (<code>cat /demo.txt | wc -c</code>), test XMODEM transfers end-to-end, and validate UEFI OVMF boot logs plus SHA-256 checksums.</p>
-      <ul class="proj-card__chips">
-        <li>smoke.py</li>
-        <li>uefi-desktop-smoke.py</li>
+        <li><strong>Full boot sizes:</strong> Numbers count the whole <code>bzImage</code> or compressed USB image (setup header, XZ stream, decompressor, and rootfs). Each build writes a section breakdown to <code>size-audit.json</code>.</li>
+        <li><strong>Cache-as-RAM check:</strong> <code>check-car-window.py</code> compares the early contiguous memory range (<code>init_size</code>: 764 KiB one-shot, 872 KiB shell) against a target board's cache window.</li>
+        <li><strong>Upload and run programs in RAM:</strong> Connected 486 builds get an IP over NE2000 DHCP and run static i386 <code>ET_EXEC</code> binaries (Snake, Matrix, 2048, Donut) fetched by HTTP or sent over XMODEM on <code>ttyS0</code>.</li>
+        <li><strong>Automated checks:</strong> Python scripts boot every image in QEMU to verify file I/O, two-process pipes (<code>cat /demo.txt | wc -c</code>), XMODEM uploads, and UEFI boot logs.</li>
+        <li><strong>Cache latency build:</strong> An archived UEFI image runs pointer-chasing sweeps from 4 KiB to 32 MiB and compares 4 KiB pages against transparent huge pages.</li>
       </ul>
     </article>
   </div>
@@ -221,9 +181,8 @@ const gallery = [
 <section id="demo" class="proj-section" tabindex="-1" aria-labelledby="tiny-linux-demo-heading">
   <div class="proj-section__head">
     <div class="proj-section__titles">
-      <p class="proj-eyebrow">Recorded demo</p>
       <h2 id="tiny-linux-demo-heading">QEMU 486 showcase</h2>
-      <p>Shell commands, HTTP ELF downloads, terminal games, XMODEM binary upload, and direct-pixel VGA demos running in emulated RAM.</p>
+      <p>Shell commands, HTTP ELF downloads, terminal games, XMODEM upload, and VGA demos running in emulated RAM.</p>
     </div>
     <p class="proj-section__context">2:27 · 1280×928 · H.264</p>
   </div>
@@ -254,9 +213,8 @@ const gallery = [
 <section id="sizes" class="proj-section" tabindex="-1" aria-labelledby="tiny-linux-sizes-heading">
   <div class="proj-section__head">
     <div class="proj-section__titles">
-      <p class="proj-eyebrow">Measurements</p>
-      <h2 id="tiny-linux-sizes-heading">Boot image sizes across the ladder</h2>
-      <p>Sizes reflect the complete bootable payload (<code>bzImage</code> or compressed UEFI USB image) using Pareto settings.</p>
+      <h2 id="tiny-linux-sizes-heading">Boot image sizes</h2>
+      <p>Complete <code>bzImage</code> or compressed UEFI USB image sizes using the Pareto build configs.</p>
     </div>
   </div>
 
@@ -295,7 +253,7 @@ const gallery = [
 
   <div class="rwkv-table-wrap" tabindex="0" role="region" aria-labelledby="tiny-profiles-caption">
     <table class="rwkv-table">
-      <caption id="tiny-profiles-caption">Early memory &amp; QEMU floor for compact profiles</caption>
+      <caption id="tiny-profiles-caption">Early memory &amp; QEMU RAM floors</caption>
       <thead>
         <tr>
           <th scope="col">Profile</th>
@@ -349,9 +307,8 @@ const gallery = [
 <section id="captures" class="proj-section" tabindex="-1" aria-labelledby="tiny-linux-gallery-heading">
   <div class="proj-section__head">
     <div class="proj-section__titles">
-      <p class="proj-eyebrow">Captures</p>
-      <h2 id="tiny-linux-gallery-heading">Screens &amp; measurements</h2>
-      <p>Click any capture to zoom in and step through the full gallery.</p>
+      <h2 id="tiny-linux-gallery-heading">Screenshots</h2>
+      <p>Click any image to view it full size.</p>
     </div>
   </div>
   <div class="proj-gallery">
@@ -390,15 +347,14 @@ const gallery = [
 <section id="details" class="proj-section" tabindex="-1" aria-labelledby="tiny-details-heading">
   <div class="proj-section__head">
     <div class="proj-section__titles">
-      <p class="proj-eyebrow">Scope &amp; reproduction</p>
-      <h2 id="tiny-details-heading">How to build it &amp; current boundaries</h2>
+      <h2 id="tiny-details-heading">Build &amp; limits</h2>
     </div>
   </div>
   <div class="proj-accordion">
     <details>
-      <summary>Quick start: boot the 304.8 KiB interactive shell</summary>
+      <summary>Boot the 304.8 KiB shell</summary>
       <div class="proj-accordion__body">
-        <p>On an x86-64 Linux host, VM, or WSL distribution with glibc and QEMU installed:</p>
+        <p>On an x86-64 Linux host, VM, or WSL with glibc and QEMU:</p>
         <pre><code>TINY_PARETO=1 bash scripts/build-stream-cut.sh elf-486-minibase-lean
 qemu-system-i386 -machine pc,accel=tcg -cpu 486 -m 3M -nodefaults \
   -nic none -display none -monitor none -serial stdio -no-reboot \
@@ -407,22 +363,22 @@ qemu-system-i386 -machine pc,accel=tcg -cpu 486 -m 3M -nodefaults \
       </div>
     </details>
     <details>
-      <summary>Check Cache-as-RAM fit &amp; hardware caveats</summary>
+      <summary>Cache-as-RAM checker</summary>
       <div class="proj-accordion__body">
-        <p>A true pre-DRAM Cache-as-RAM boot requires platform firmware that exposes a usable non-evicting cache-backed physical range before DRAM initialization. Both compact profiles are tested in QEMU; physical hardware CAR boot and physical PC USB boot remain unverified.</p>
+        <p>Booting before DRAM init requires firmware that keeps a cache-backed region available. Check whether the early image footprint fits a given range:</p>
         <pre><code>python3 scripts/check-car-window.py --window 0x100000 0xc0000 \
   dist/pareto/elf-486-single-init-direct/bzImage \
   dist/pareto/elf-486-minibase-lean/bzImage</code></pre>
       </div>
     </details>
     <details>
-      <summary>Cache lab methodology (Core Ultra 7 258V KVM run)</summary>
+      <summary>Cache lab numbers (Core Ultra 7 258V KVM)</summary>
       <div class="proj-accordion__body">
-        <p>The archived UEFI cache lab measures random dependent pointer-chasing loads from 4 KiB through 32 MiB after DRAM initialization (5 samples per step). Full KVM sweeps passed at 72 MiB while 71 MiB failed during EFI decompression. At 128 MiB guest RAM it measured 1.54 ns (4 KiB), 12.59 ns (4 MiB), and 124.45 ns (32 MiB), versus 3.83 ns sequential at 32 MiB.</p>
+        <p>Random dependent loads from 4 KiB to 32 MiB after DRAM init (5 samples per step). Passed at 72 MiB guest RAM; 71 MiB failed during EFI decompression. At 128 MiB: 1.54 ns (4 KiB), 12.59 ns (4 MiB), 124.45 ns (32 MiB), vs. 3.83 ns sequential at 32 MiB.</p>
       </div>
     </details>
   </div>
-  <p class="proj-note"><strong>Honest scope:</strong> All RAM floors above are QEMU TCG / OVMF KVM test results, not claims about unverified physical motherboards. The UEFI binary is unsigned and intended for disposable experimentation.</p>
+  <p class="proj-note"><strong>Limits:</strong> All RAM floors are QEMU TCG / OVMF KVM tests. Physical board Cache-as-RAM boot and physical PC USB boot are untested, and the UEFI binary is unsigned.</p>
 </section>
 
 <script>
@@ -447,9 +403,9 @@ qemu-system-i386 -machine pc,accel=tcg -cpu 486 -m 3M -nodefaults \
 
   .tiny-chapter-btn {
     padding: 0.36rem 0.78rem;
-    border: 1px solid #383842;
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 999px;
-    background: rgba(14, 14, 18, 0.9);
+    background: rgba(0, 0, 0, 0.48);
     color: #fff;
     font: inherit;
     font-size: 0.77rem;

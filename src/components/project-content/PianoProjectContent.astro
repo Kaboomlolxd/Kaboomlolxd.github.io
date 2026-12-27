@@ -6,9 +6,8 @@ const TitleTag = embedded ? 'h2' : 'h1';
 
 const sections = [
   { id: 'overview', label: 'Overview' },
-  { id: 'special', label: "Why it's special" },
   { id: 'demo', label: 'Gameplay' },
-  { id: 'screens', label: 'Screens' },
+  { id: 'screens', label: 'Screenshots' },
   { id: 'mechanics', label: 'Scoring & mods' },
   { id: 'details', label: 'Architecture' },
 ];
@@ -20,31 +19,31 @@ const gallery = [
     height: 688,
     alt: 'Falling-note playfield playing Tokyo Ghoul Unravel arranged by Animenz with 1433 combo, 100 percent accuracy, and EARLY/LATE timing indicator.',
     label: 'Falling-note playfield',
-    caption: 'Hardware-accelerated Pixi renderer playing Unravel (Animenz) with live combo, accuracy, EARLY/LATE bar, and lit keyboard.',
+    caption: 'Pixi renderer playing Unravel (Animenz) with combo, accuracy, EARLY/LATE bar, and lit keyboard.',
   },
   {
     src: '/images/piano-sheet-music.png',
     width: 1440,
     height: 900,
     alt: 'Live scrolling VexFlow piano grand staff showing chords, tempo changes, automatic right/left fingering hints R1 to L5, technique caption, and dynamics bar.',
-    label: 'Grand staff sheet music view',
-    caption: 'Lazy VexFlow grand staff with automatic R1–L5 fingering estimates, technique captions, dynamics meter, and AR-controlled zoom.',
+    label: 'Sheet music view',
+    caption: 'Scrolling VexFlow grand staff with estimated R1–L5 fingers, technique notes, dynamics bar, and AR zoom.',
   },
   {
     src: '/images/piano-skin-editor.jpg',
     width: 1280,
     height: 1097,
     alt: 'Skin editor dialog showing isolated live hit preview, waveform response controls, hand color palettes, and parallax wallpaper rotation settings.',
-    label: 'Live skin & effects editor',
-    caption: 'Isolated preview canvas (no audio/scoring side effects) for note colors, hand palettes, waveforms, particles, and wallpaper parallax.',
+    label: 'Skin & effects editor',
+    caption: 'Isolated preview canvas for note colors, hand palettes, waveforms, hit effects, and wallpaper parallax.',
   },
   {
     src: '/images/piano-game-preview.jpg',
     width: 1200,
     height: 645,
     alt: 'Setlist library screen showing Tokyo Ghoul Unravel with 4.4 star difficulty estimate, note density histogram, key range, and score history.',
-    label: 'Setlist library & difficulty analyzer',
-    caption: 'Deterministic piano workload estimator, note-density histogram, key-range compatibility check, and local ranking history.',
+    label: 'Setlist library',
+    caption: 'Difficulty estimate, note-density graph, key range check, and local score history.',
   },
 ];
 ---
@@ -54,17 +53,17 @@ const gallery = [
     <div class="proj-hero__copy">
       <p class="proj-eyebrow">TypeScript · Svelte 5 · Pixi 8 · VexFlow · Tauri / Rust</p>
       <TitleTag id="piano-project-heading" class="proj-title">MIDI Piano Rhythm Game</TitleTag>
-      <p class="proj-lead">A local rhythm game and piano practice environment (Piano Verifier) turning any Standard MIDI file into both falling notes and live grand-staff sheet music—with native MIDI, replays, and customizable skins.</p>
+      <p class="proj-lead">Local MIDI piano rhythm game (Piano Verifier) with falling notes, scrolling sheet music, practice tools, replays, and custom skins.</p>
       <ul class="proj-hero__chips">
         <li>Web MIDI + Node bridge</li>
         <li>Tauri 2 + Rust midir</li>
         <li>Pixi 8 + VexFlow 5</li>
         <li>HAN(N)DS + PianoPlayer</li>
-        <li>Offline binary replays</li>
+        <li>Binary replays</li>
       </ul>
       <div class="proj-hero__actions">
         <a class="button button--primary" href="#demo">Watch gameplay</a>
-        <a class="button" href="#screens">Explore views</a>
+        <a class="button" href="#screens">Screenshots</a>
         <a class="button" href="#mechanics">Scoring &amp; mods</a>
       </div>
     </div>
@@ -90,17 +89,17 @@ const gallery = [
     <div class="proj-kpi" role="listitem">
       <span class="proj-kpi__value">3 MIDI routes</span>
       <span class="proj-kpi__label">Cross-platform input</span>
-      <span class="proj-kpi__meta">Web MIDI, local WS bridge, Rust midir</span>
+      <span class="proj-kpi__meta">Web MIDI, WS bridge, Rust midir</span>
     </div>
     <div class="proj-kpi" role="listitem">
       <span class="proj-kpi__value">0.25–2×</span>
-      <span class="proj-kpi__label">Variable speed</span>
-      <span class="proj-kpi__meta">Time-stretch or pitch-shifted rate</span>
+      <span class="proj-kpi__label">Speed control</span>
+      <span class="proj-kpi__meta">Keep pitch or pitch-shift</span>
     </div>
     <div class="proj-kpi" role="listitem">
       <span class="proj-kpi__value">0.1 ms</span>
-      <span class="proj-kpi__label">Replay delta resolution</span>
-      <span class="proj-kpi__meta">Packed binary + worker zlib</span>
+      <span class="proj-kpi__label">Replay precision</span>
+      <span class="proj-kpi__meta">Binary deltas + worker zlib</span>
     </div>
   </div>
 </section>
@@ -110,61 +109,22 @@ const gallery = [
 <section id="overview" class="proj-section" tabindex="-1" aria-labelledby="piano-overview-heading">
   <div class="proj-section__head">
     <div class="proj-section__titles">
-      <p class="proj-eyebrow">What it is</p>
-      <h2 id="piano-overview-heading">Rhythm-game precision meets real piano practice</h2>
+      <h2 id="piano-overview-heading">Overview</h2>
     </div>
   </div>
   <div class="proj-brief">
     <article class="proj-brief__card">
-      <h3>What this project is about</h3>
-      <p>Piano Verifier takes any local Standard MIDI file and turns it into a full-featured, offline-first rhythm game and practice studio. You can play on a real USB/Bluetooth MIDI keyboard (velocity preserved across all 16 channels) or fall back to a computer keyboard mapping spanning C3–E5.</p>
-      <p>It combines an osu!-inspired library, mods, rankings, and difficulty analyzer with genuine piano practice tools: left/right hand isolation, tempo scaling with pitch preservation, held-note scoring, expressive velocity grading, and portable backups.</p>
+      <h3>What it does</h3>
+      <p>Piano Verifier loads local Standard MIDI files and lets you play them as falling notes or conventional grand-staff sheet music. It takes USB/Bluetooth MIDI input (all 16 channels, velocity preserved) or falls back to a C3–E5 computer keyboard layout.</p>
+      <p>Charts, scores, settings, and replays are stored locally with portable <code>.pianobackup</code> export/restore. It includes osu!-style mods, difficulty parameters, local rankings, hand isolation, tempo scaling, and custom <code>.pianoskin</code> packs.</p>
     </article>
     <article class="proj-brief__card proj-brief__card--accent">
-      <h3>Why it's special</h3>
+      <h3>Notable details</h3>
       <ul class="proj-bullets">
-        <li><strong>Same frontend, browser &amp; native desktop:</strong> One Svelte/TypeScript/Pixi codebase ships both as a web app and as a Tauri 2 Windows installer with Rust <code>midir</code> MIDI and Rodio/CPAL sampled audio (no bundled Node process).</li>
-        <li><strong>Dual playfield from one clock:</strong> Toggle cleanly between falling notes and live scrolling VexFlow grand-staff notation—complete with chords, ties, dotted rhythms, tuplets, key signatures, and meter/tempo changes.</li>
-        <li><strong>Automatic hand &amp; finger estimation:</strong> A background preprocessing worker runs adapted HAN(N)DS tracking and PianoPlayer geometry search to suggest left/right hands and fingers while letting authored annotations win.</li>
-        <li><strong>Real-input binary replays:</strong> Records your actual key strikes, velocities, and original judgements (not fake Autoplay) at 0.1 ms deltas, zlib-compressed in a worker and bounded to 128 MiB global retention.</li>
-      </ul>
-    </article>
-  </div>
-</section>
-
-<section id="special" class="proj-section" tabindex="-1" aria-labelledby="piano-special-heading">
-  <div class="proj-section__head">
-    <div class="proj-section__titles">
-      <p class="proj-eyebrow">Engineering depth</p>
-      <h2 id="piano-special-heading">Built like a serious game engine</h2>
-    </div>
-  </div>
-  <div class="proj-cards">
-    <article class="proj-card">
-      <span class="proj-card__num">01 · Clock contract</span>
-      <h3>Judgement decoupled from UI</h3>
-      <p>One monotonic playback clock drives notes, scrolling, held keys, and scoring. Throttled Svelte updates and animations never delay judgement. In Tauri, Rust timestamps MIDI callbacks before IPC and calibrates drift with 7-probe clock sync every 30 s.</p>
-      <ul class="proj-card__chips">
-        <li>Zero UI lag coupling</li>
-        <li>7-probe sync</li>
-      </ul>
-    </article>
-    <article class="proj-card">
-      <span class="proj-card__num">02 · Native audio</span>
-      <h3>Sampled piano in Rust &amp; Web Audio</h3>
-      <p>Eight bundled piano samples decode once on a worker and transpose cleanly with velocity curves, 3-second decay, and 256-voice polyphony limits. Tauri uses Rodio 0.21 + CPAL with a 200 ms look-ahead scheduler; browsers fall back to Web Audio.</p>
-      <ul class="proj-card__chips">
-        <li>256 voices</li>
-        <li>Soft limiter</li>
-      </ul>
-    </article>
-    <article class="proj-card">
-      <span class="proj-card__num">03 · Skin packs</span>
-      <h3>Isolated preview &amp; live signals</h3>
-      <p>Custom <code>.pianoskin</code> packs and an in-app editor customize note colors, hand palettes, sprite hit effects, waveforms, and parallax wallpapers—verified inside an isolated renderer that never touches audio or saved records.</p>
-      <ul class="proj-card__chips">
-        <li>.pianoskin</li>
-        <li>.pianobackup</li>
+        <li><strong>Same frontend on web &amp; desktop:</strong> Both browser and Tauri 2 Windows builds share the exact same Svelte/Pixi UI and ruleset. Desktop replaces Web MIDI and Web Audio with Rust <code>midir</code> input (7-probe clock sync every 30 s) and Rodio/CPAL sampled piano (8 samples, 256-voice cap, no bundled Node process).</li>
+        <li><strong>UI decoupled from timing:</strong> One playback clock drives notes, scrolling, holds, and judgement so UI redraws do not delay scoring.</li>
+        <li><strong>Automatic hand &amp; finger estimates:</strong> A worker runs adapted HAN(N)DS hand tracking and PianoPlayer geometry search for suggestions; authored annotations take priority.</li>
+        <li><strong>Recorded input replays:</strong> Saves actual key strikes, velocities, and original judgements at 0.1 ms deltas, zlib-compressed in a worker (capped at 128 MiB globally, 50 per chart).</li>
       </ul>
     </article>
   </div>
@@ -173,9 +133,8 @@ const gallery = [
 <section id="demo" class="proj-section" tabindex="-1" aria-labelledby="piano-demo-heading">
   <div class="proj-section__head">
     <div class="proj-section__titles">
-      <p class="proj-eyebrow">Recorded demo</p>
-      <h2 id="piano-demo-heading">Gameplay walkthrough</h2>
-      <p>Full playthrough showcasing setlist browsing, chart loading, and real-time falling-note rendering on Tokyo Ghoul – Unravel (Animenz).</p>
+      <h2 id="piano-demo-heading">Gameplay video</h2>
+      <p>Setlist browsing and falling-note playthrough on Tokyo Ghoul – Unravel (Animenz).</p>
     </div>
     <p class="proj-section__context">7:33 · 1280×688 · H.264</p>
   </div>
@@ -196,9 +155,8 @@ const gallery = [
 <section id="screens" class="proj-section" tabindex="-1" aria-labelledby="piano-screens-heading">
   <div class="proj-section__head">
     <div class="proj-section__titles">
-      <p class="proj-eyebrow">Interface</p>
-      <h2 id="piano-screens-heading">Play, read, customize &amp; review</h2>
-      <p>Click any screenshot to inspect full-resolution UI details.</p>
+      <h2 id="piano-screens-heading">Screenshots</h2>
+      <p>Click any image to view it full size.</p>
     </div>
   </div>
   <div class="proj-gallery">
@@ -236,13 +194,12 @@ const gallery = [
 <section id="mechanics" class="proj-section" tabindex="-1" aria-labelledby="piano-mechanics-heading">
   <div class="proj-section__head">
     <div class="proj-section__titles">
-      <p class="proj-eyebrow">Gameplay systems</p>
-      <h2 id="piano-mechanics-heading">Difficulty parameters, mods &amp; ranking fairness</h2>
+      <h2 id="piano-mechanics-heading">Scoring &amp; mods</h2>
     </div>
   </div>
   <div class="rwkv-table-wrap" tabindex="0" role="region" aria-labelledby="piano-rules-caption">
     <table class="rwkv-table">
-      <caption id="piano-rules-caption">Core timing windows &amp; difficulty rules</caption>
+      <caption id="piano-rules-caption">Timing windows &amp; difficulty rules</caption>
       <thead>
         <tr>
           <th scope="col">System</th>
@@ -254,27 +211,27 @@ const gallery = [
         <tr>
           <th scope="row">OD (timing windows)</th>
           <td data-label="Rule / formula">Perfect <code>80 − 6×OD</code> · Great <code>140 − 8×OD</code> · Good <code>200 − 10×OD</code> ms</td>
-          <td data-label="Notes">Symmetric around onset; even OD 10 keeps a playable 100 ms miss radius.</td>
+          <td data-label="Notes">Symmetric around onset; OD 10 keeps a 100 ms miss radius.</td>
         </tr>
         <tr>
           <th scope="row">AR (approach / zoom)</th>
           <td data-label="Rule / formula">1800 ms (AR 0) → 1200 ms (AR 5) → 450 ms (AR 10)</td>
-          <td data-label="Notes">In sheet view, AR maps to magnification <code>0.7 + AR × 0.085</code>.</td>
+          <td data-label="Notes">In sheet view, AR sets zoom: <code>0.7 + AR × 0.085</code>.</td>
         </tr>
         <tr>
           <th scope="row">Holds &amp; ticks</th>
-          <td data-label="Rule / formula">Notes &gt; 250 ms add head, body ticks (default 250 ms), and tail</td>
-          <td data-label="Notes">Pause/resume preserves active holds; missed tails reduce accuracy without breaking combo.</td>
+          <td data-label="Rule / formula">Notes &gt; 250 ms get head, ticks (default 250 ms), and tail</td>
+          <td data-label="Notes">Pause/resume keeps active holds; missed tails hurt accuracy without breaking combo.</td>
         </tr>
         <tr>
           <th scope="row">Ranked vs. practice mods</th>
           <td data-label="Rule / formula">No Fail, Easy (0.5×), Hard Rock (1.06×), Perfect (1.08×), Time / Nightcore</td>
-          <td data-label="Notes">Practice aids (Pitch Assist, Loop, single-hand, Mirror, No Release, Staccato) never overwrite ranked records.</td>
+          <td data-label="Notes">Practice aids (Pitch Assist, Loop, single-hand, Mirror, No Release, Staccato) do not save ranked records.</td>
         </tr>
         <tr>
           <th scope="row">Star estimate</th>
           <td data-label="Rule / formula">Uncapped 2 s strain windows (90% sustained + 10% peak)</td>
-          <td data-label="Notes">Accounts for unique keys, onset rate, jumps, chord reach &gt; 1 octave, and 5-key/hand strain.</td>
+          <td data-label="Notes">Weights unique keys, onset rate, jumps, chord reach &gt; 1 octave, and 5-key/hand strain.</td>
         </tr>
       </tbody>
     </table>
@@ -284,29 +241,28 @@ const gallery = [
 <section id="details" class="proj-section" tabindex="-1" aria-labelledby="piano-details-heading">
   <div class="proj-section__head">
     <div class="proj-section__titles">
-      <p class="proj-eyebrow">Architecture &amp; verification</p>
-      <h2 id="piano-details-heading">Under the hood &amp; testing discipline</h2>
+      <h2 id="piano-details-heading">Architecture &amp; limits</h2>
     </div>
   </div>
   <div class="proj-accordion">
     <details>
-      <summary>How browser &amp; desktop share MIDI input</summary>
+      <summary>MIDI input routes</summary>
       <div class="proj-accordion__body">
-        <p>Chrome uses direct Web MIDI. Firefox and Zen on Windows connect to a local Node WebSocket bridge (<code>ws://127.0.0.1:17463/midi</code>) that Vite starts automatically during development. The Tauri desktop app skips the bridge completely and speaks directly to OS MIDI ports through Rust <code>midir</code> with hotplug updates, remembered device selection, and automatic release of stuck notes on disconnect.</p>
+        <p>Chrome uses Web MIDI directly. Firefox and Zen on Windows use a local Node WebSocket bridge (<code>ws://127.0.0.1:17463/midi</code>) started by Vite in dev. Tauri talks straight to OS MIDI ports via Rust <code>midir</code>, with hotplug detection, remembered device selection, and held-note cleanup on disconnect.</p>
       </div>
     </details>
     <details>
-      <summary>Verified Tauri signed updater &amp; file associations</summary>
+      <summary>Desktop packaging &amp; updater</summary>
       <div class="proj-accordion__body">
-        <p>The Windows NSIS installer registers <code>.mid</code>, <code>.midi</code>, <code>.pianoskin</code>, and <code>.pianobackup</code> with a bounded launch-file queue. Signed updater verification (rejecting tampered artifacts, downloading, installing, and relaunching) was verified locally on Windows x64, while keeping the live production update channel deliberately unconfigured.</p>
+        <p>The Windows NSIS installer associates <code>.mid</code>, <code>.midi</code>, <code>.pianoskin</code>, and <code>.pianobackup</code> files using a bounded launch queue. Signed updater verification (rejecting corrupted downloads, installing, and relaunching) was tested locally on Windows x64; no live update endpoint is configured.</p>
       </div>
     </details>
     <details>
-      <summary>Quality gates &amp; known limits</summary>
+      <summary>Tests &amp; known limits</summary>
       <div class="proj-accordion__body">
-        <p>The repo maintains Vitest unit &amp; property-based fuzz tests (<code>fast-check</code>), Stryker mutation testing, Playwright E2E checks (including opt-in Windows loopMIDI testing), and Svelte/TypeScript + <code>cargo check</code> gates. Known limits: MIDI lacks authored voices/pedaling so automatic sheet notation is a rounded reading aid, and star difficulty estimates remain provisional pending broader human repertoire calibration.</p>
+        <p>Tested with Vitest, <code>fast-check</code> fuzzing, Stryker mutation testing, Playwright E2E (plus an opt-in Windows loopMIDI test), <code>svelte-check</code>, and <code>cargo check</code>. MIDI files rarely specify voices, pedaling, or enharmonic spelling, so sheet view is an automated reading aid, and star ratings still need broader human calibration.</p>
       </div>
     </details>
   </div>
-  <p class="proj-note"><strong>Local-first design:</strong> Charts, scores, replays, settings, and imported media live entirely inside the browser or desktop webview with portable <code>.pianobackup</code> export/restore—no account or cloud sync required.</p>
+  <p class="proj-note">All charts, scores, replays, and settings stay local in the browser or desktop webview. No account or cloud sync.</p>
 </section>
