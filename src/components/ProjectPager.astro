@@ -1,0 +1,56 @@
+---
+interface Props {
+  currentSlug: string;
+}
+
+const projects = [
+  {
+    slug: 'tiny-serial-linux',
+    title: 'Tiny Serial Linux',
+    hook: 'Diskless i386 & x86-64 Linux from 257.4 KiB',
+  },
+  {
+    slug: 'rwkv-ssd',
+    title: 'SSD-Streaming LLM Engine',
+    hook: 'RWKV-7 & GGUF via O_DIRECT paging',
+  },
+  {
+    slug: 'local-music-library',
+    title: 'Music Playlist Manager',
+    hook: 'YouTube & Bilibili library with MusicBrainz',
+  },
+  {
+    slug: 'imagesplit',
+    title: 'ImageSplit',
+    hook: 'Flat artwork into PNG, PSD & .ora layers',
+  },
+  {
+    slug: 'midi-piano-rhythm-game',
+    title: 'MIDI Piano Rhythm Game',
+    hook: 'Falling notes, sheet music & live MIDI',
+  },
+  {
+    slug: 'combat-learning-agent',
+    title: 'Combat Learning Agent',
+    hook: 'UE5 PPO melee combat · 98% win rate',
+  },
+];
+
+const { currentSlug } = Astro.props;
+const idx = Math.max(0, projects.findIndex((p) => p.slug === currentSlug));
+const prev = projects[(idx - 1 + projects.length) % projects.length];
+const next = projects[(idx + 1) % projects.length];
+---
+
+<nav class="proj-pager" aria-label="Other projects">
+  <a class="proj-pager__link" href={`/projects/${prev.slug}/`}>
+    <span class="proj-pager__dir">← Previous project</span>
+    <span class="proj-pager__title">{prev.title}</span>
+    <span class="proj-pager__hook">{prev.hook}</span>
+  </a>
+  <a class="proj-pager__link proj-pager__link--next" href={`/projects/${next.slug}/`}>
+    <span class="proj-pager__dir">Next project →</span>
+    <span class="proj-pager__title">{next.title}</span>
+    <span class="proj-pager__hook">{next.hook}</span>
+  </a>
+</nav>

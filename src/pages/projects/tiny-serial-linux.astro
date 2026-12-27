@@ -3,14 +3,19 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import TinyLinuxProjectContent from '../../components/project-content/TinyLinuxProjectContent.astro';
+import ProjectPager from '../../components/ProjectPager.astro';
+import ProjectLightbox from '../../components/ProjectLightbox.astro';
 import '../../styles/global.css';
 import '../../styles/rwkv-visuals.css';
+import '../../styles/project-page.css';
 ---
-<BaseLayout title="Tiny Serial Linux | Portfolio" description="Diskless i386 and x86-64 Linux boot images from 257.4 KiB to a 1.58 MiB UEFI desktop.">
+<BaseLayout title="Tiny Serial Linux | Jincheng Shen" description="Diskless i386 and x86-64 Linux boot images from 257.4 KiB to a 1.58 MiB UEFI desktop.">
   <Header />
   <main id="main-content" class="project-page">
     <a class="back-link" href="/#projects">← Back to projects</a>
     <TinyLinuxProjectContent />
+    <ProjectPager currentSlug="tiny-serial-linux" />
   </main>
   <Footer />
+  <ProjectLightbox />
 </BaseLayout>

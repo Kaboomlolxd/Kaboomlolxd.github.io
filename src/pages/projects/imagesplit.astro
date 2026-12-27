@@ -3,14 +3,19 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import ImageSplitProjectContent from '../../components/project-content/ImageSplitProjectContent.astro';
+import ProjectPager from '../../components/ProjectPager.astro';
+import ProjectLightbox from '../../components/ProjectLightbox.astro';
 import '../../styles/global.css';
 import '../../styles/rwkv-visuals.css';
+import '../../styles/project-page.css';
 ---
-<BaseLayout title="ImageSplit | Portfolio" description="Splits flat raster artwork into named PNG, PSD, and OpenRaster layers.">
+<BaseLayout title="ImageSplit | Jincheng Shen" description="Splits flat raster artwork into named PNG, 8/16-bit PSD, and OpenRaster layers with pixel-exact verification.">
   <Header />
   <main id="main-content" class="project-page">
     <a class="back-link" href="/#projects">← Back to projects</a>
     <ImageSplitProjectContent />
+    <ProjectPager currentSlug="imagesplit" />
   </main>
   <Footer />
+  <ProjectLightbox />
 </BaseLayout>

@@ -1,80 +1,383 @@
 ---
+import ProjectSectionNav from '../ProjectSectionNav.astro';
+
 const { embedded = false } = Astro.props;
 const TitleTag = embedded ? 'h2' : 'h1';
-const media = [
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'special', label: "Why it's special" },
+  { id: 'pipeline', label: 'Pipeline' },
+  { id: 'outputs', label: 'Layer proof' },
+  { id: 'benchmarks', label: 'Benchmarks' },
+  { id: 'details', label: 'CLI & limits' },
+];
+
+const gallery = [
+  {
+    src: '/images/imagesplit-layer-parts.webp',
+    width: 1280,
+    height: 736,
+    alt: 'Eight real transparent PNG cutouts exported from the 70-layer PSD on checkerboard backgrounds: Cape Outer, Shorts, Bow, Epaulette, Bow Brooch, Lapel, Blue Iris, and verified Face under Mouth underdraw.',
+    label: 'Exported transparent PNG cutouts',
+    caption: 'Eight real layers pulled directly from the 70-layer PSD—including the verified Face under Mouth underdraw strip.',
+    variant: 'contain',
+    bg: '#08080a',
+    wide: true,
+  },
   {
     src: '/images/imagesplit-eye-detail.png',
-    alt: 'Separated eye highlight, sclera, iris, and lash layers next to source crops.',
+    width: 1150,
+    height: 488,
+    alt: 'Separated blue and red eye highlight, sclera, iris, and upper lash layers beside their source crops.',
     label: 'Eye-part separation',
+    caption: 'Highlights, sclera, irises, and lashes isolated cleanly without halo bleed on a heterochromia anime character.',
+    variant: 'ice',
+    bg: '#e9eef3',
   },
   {
     src: '/images/imagesplit-edge-audit.png',
-    alt: 'Before and after anti-aliased edge audit crops.',
-    label: 'Edge audit (before / after)',
+    width: 1020,
+    height: 1105,
+    alt: '2.5x zoomed crops comparing source art, before audit, and after audit where magenta marks Needs Review and teal marks recovered pixels.',
+    label: 'Edge audit · before & after (2.5×)',
+    caption: 'Shared ownership audit resolved 210 antialiased boundary pixels, dropping Needs Review from 4,020 to 3,810 px.',
+    variant: 'ice',
+    bg: '#e9eef3',
+  },
+  {
+    src: '/images/imagesplit-molmo-points.webp',
+    width: 900,
+    height: 1648,
+    alt: 'Molmo3-4B visual grounding points overlaid on the 1092 by 2000 reference anime character sheet.',
+    label: 'Molmo3-4B pointing overlay',
+    caption: '11 grounded seed points returned by Molmo3-4B to steer downstream SAM segmentation (vs. 0 from Molmo3-8B in the same test).',
+    variant: 'tall',
+    bg: '#f5f6f9',
   },
   {
     src: '/images/imagesplit-som-preview.png',
-    alt: 'Set-of-Mark bounding box overlay across exported character layers.',
+    width: 280,
+    height: 512,
+    alt: 'Set-of-Mark numbered bounding box overlay covering all 70 exported character layers.',
     label: 'Set-of-Mark region map (70 layers)',
+    caption: 'Numbered bounding boxes sent to VLMs for semantic grouping and consistent layer naming.',
+    variant: 'tall',
+    bg: '#f5f6f9',
   },
 ];
 ---
-<section class="project-hero" aria-labelledby="imagesplit-project-heading">
-  <div class="project-hero__copy">
-    <p class="eyebrow">Python · Computer Vision · 2026 – Present</p>
-    <TitleTag id="imagesplit-project-heading" class="project-title">ImageSplit</TitleTag>
-    <p class="project-hero__lead">Breaks flat raster artwork into named, editable PNG, PSD, and OpenRaster layers.</p>
-    <ul class="eng-highlight__chips">
-      <li>SAM 3.1 / 2.1 masks</li>
-      <li>Edge unmixing</li>
-      <li>ViTMatte priors</li>
-      <li>8/16-bit PSD &amp; .ora</li>
-      <li>Tkinter GUI &amp; CLI</li>
-    </ul>
+
+<section class="proj-hero" aria-labelledby="imagesplit-project-heading">
+  <div class="proj-hero__grid">
+    <div class="proj-hero__copy">
+      <p class="proj-eyebrow">Python · Computer Vision · PSD / OpenRaster · 2026 – Present</p>
+      <TitleTag id="imagesplit-project-heading" class="proj-title">ImageSplit</TitleTag>
+      <p class="proj-lead">Decomposes flat raster illustrations into named, editable PNG, 8/16-bit PSD, and OpenRaster layers—verified pixel-for-pixel against the source image.</p>
+      <ul class="proj-hero__chips">
+        <li>SAM 3.1 / 2.1 masks</li>
+        <li>Edge color unmixing</li>
+        <li>ViTMatte alpha priors</li>
+        <li>Molmo3 + Qwen3.5 VLMs</li>
+        <li>Tkinter GUI &amp; CLI</li>
+      </ul>
+      <div class="proj-hero__actions">
+        <a class="button button--primary" href="#outputs">Inspect 70 layers</a>
+        <a class="button" href="#benchmarks">Model benchmarks</a>
+        <a class="button" href="#details">CLI flags</a>
+      </div>
+    </div>
+
+    <figure class="proj-hero__media proj-hero__media--ice">
+      <img
+        src="/images/imagesplit-preview.png"
+        width="1150"
+        height="647"
+        alt="Separated eye highlight, sclera, iris, and lash layers produced by ImageSplit"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <figcaption>Fine anime eye parts isolated into separate rig-ready layers.</figcaption>
+    </figure>
+  </div>
+
+  <div class="proj-kpis" role="list" aria-label="Reference export metrics">
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">70 layers</span>
+      <span class="proj-kpi__label">Reference PSD export</span>
+      <span class="proj-kpi__meta">1092 × 2000 Live2D sheet</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">0 px</span>
+      <span class="proj-kpi__label">Recomposed diff</span>
+      <span class="proj-kpi__meta">PNG &amp; PSD match source exactly</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">4,020 → 3,810</span>
+      <span class="proj-kpi__label">Needs Review pixels</span>
+      <span class="proj-kpi__meta">210 AA seams recovered by audit</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">8 / 16-bit</span>
+      <span class="proj-kpi__label">Editable exports</span>
+      <span class="proj-kpi__meta">Nested PNG, PSD &amp; OpenRaster</span>
+    </div>
   </div>
 </section>
 
-<section class="project-section" aria-labelledby="imagesplit-gallery-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Outputs</p>
-    <h2 id="imagesplit-gallery-heading">Layer decomposition</h2>
+<ProjectSectionNav sections={sections} />
+
+<section id="overview" class="proj-section" tabindex="-1" aria-labelledby="is-overview-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">What it is</p>
+      <h2 id="is-overview-heading">Turning flattened art back into editable layers</h2>
+    </div>
   </div>
-  <div class="project-gallery">
-    {media.map((item) => (
-      <figure>
-        <img
-          src={item.src}
-          alt={item.alt}
-          loading="lazy"
-          style="object-fit: contain; object-position: center; background: #e9eef3;"
-        />
-        <figcaption>{item.label}</figcaption>
+  <div class="proj-brief">
+    <article class="proj-brief__card">
+      <h3>What this project is about</h3>
+      <p>Preparing anime or Live2D artwork for rigging, editing, or compositing normally means hours of manual lassoing, cleaning stray anti-aliased fringes, and guessing what sits behind an overlapping strand or mouth. ImageSplit automates that decomposition pipeline across anime/Live2D, painterly art, graphics, and 3D/photo renders.</p>
+      <p>It runs locally through a Tkinter desktop GUI or headless CLI with built-in offline fallbacks (automatic checkpoint downloads are disabled by default), and accepts external GPU-generated mask ZIPs from Colab SAM 3.1/2.1 runners when you want high-resolution guided segmentation.</p>
+    </article>
+    <article class="proj-brief__card proj-brief__card--accent">
+      <h3>Why it's special</h3>
+      <ul class="proj-bullets">
+        <li><strong>Exact ownership conservation:</strong> In the verified 70-layer export, <em>zero</em> pixels lack a single source owner and recomposing all layers produces a <strong>0 px diff</strong> against the original artwork—even after rendering back from PSD.</li>
+        <li><strong>Honest uncertainty instead of silent mess:</strong> Ambiguous ridge ink, tiny specks, and disputed pixels go into an explicit <em>Needs Review</em> layer rather than getting silently smeared across adjacent parts.</li>
+        <li><strong>Verified small underdraw:</strong> Validates compact occlusions (like skin under the mouth) independently and extrapolates simple boundaries between two supported substrates.</li>
+        <li><strong>Zero black-box vendor lock-in:</strong> Supports custom OpenAI-compatible VLM endpoints for region naming, plus a documented Mask ZIP contract with packed NumPy bitmasks and float16 probabilities.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section id="special" class="proj-section" tabindex="-1" aria-labelledby="is-special-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Why naive masks fail</p>
+      <h2 id="is-special-heading">Three edge &amp; occlusion problems ImageSplit solves</h2>
+    </div>
+  </div>
+  <div class="proj-cards">
+    <article class="proj-card">
+      <span class="proj-card__num">01 · Color unmixing</span>
+      <h3>Anti-aliased seams &amp; fringes</h3>
+      <p>Hard binary masks leave ugly colored halos when you move a cape or arm. <code>--proposal-soft-edges</code> unmixes supported two-layer boundaries into a translucent foreground edge over the lower fill, while <code>--proposal-ink</code> routes line-art ridges cleanly.</p>
+      <ul class="proj-card__chips">
+        <li>ViTMatte prior</li>
+        <li>Seam ink routing</li>
+      </ul>
+    </article>
+    <article class="proj-card">
+      <span class="proj-card__num">02 · Ownership audit</span>
+      <h3>Thin gaps, specks &amp; graph cuts</h3>
+      <p>The audit pass uses adaptive sampling from thin parts and matches enclosed pockets against neighboring surfaces and backdrop. When SAM archives include float16 probability maps, ImageSplit cuts a narrow graph along native ink and color edges.</p>
+      <ul class="proj-card__chips">
+        <li>Float16 prob maps</li>
+        <li>SHA-256 bound</li>
+      </ul>
+    </article>
+    <article class="proj-card">
+      <span class="proj-card__num">03 · Blend decomposition</span>
+      <h3>Shading, highlights &amp; nested export</h3>
+      <p>Beyond cutouts, <code>--decompose-parts</code> splits imported parts into base color plus clipped Multiply shading, Linear Dodge highlights, and ink. Outputs write nested folder trees directly into 8/16-bit PSD and OpenRaster (<code>.ora</code>), plus Set-of-Mark previews.</p>
+      <ul class="proj-card__chips">
+        <li>Multiply / Add</li>
+        <li>3D depth &amp; normal</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section id="pipeline" class="proj-section" tabindex="-1" aria-labelledby="is-pipeline-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Architecture</p>
+      <h2 id="is-pipeline-heading">Four-stage decomposition workflow</h2>
+    </div>
+  </div>
+  <ol class="proj-flow">
+    <li>
+      <span class="proj-flow__step">Stage 01 · Ground</span>
+      <strong>Visual pointing</strong>
+      <span>Molmo3-4B (or manual markers / eye-hair seed utilities) locates target parts and feeds positive/negative prompt coordinates.</span>
+    </li>
+    <li>
+      <span class="proj-flow__step">Stage 02 · Segment</span>
+      <strong>Tiled SAM 3.1 &amp; retries</strong>
+      <span>Colab runners generate tiled masks and float16 probabilities. Unresolved review regions retry at 3× zoom via guided SAM 2.1.</span>
+    </li>
+    <li>
+      <span class="proj-flow__step">Stage 03 · Audit &amp; unmix</span>
+      <strong>Ownership &amp; soft edges</strong>
+      <span>Validates containment, agreement, and local color; unmixes AA seams (with optional ViTMatte priors); recovers thin-gap specks.</span>
+    </li>
+    <li>
+      <span class="proj-flow__step">Stage 04 · Export &amp; verify</span>
+      <strong>PSD, PNG, ORA &amp; SoM</strong>
+      <span>Groups layers hierarchically using optional Qwen3.5 VLM codes, writes PSD/ORA/manifest, and verifies 0 px recomposed diff.</span>
+    </li>
+  </ol>
+</section>
+
+<section id="outputs" class="proj-section" tabindex="-1" aria-labelledby="imagesplit-gallery-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Visual proof</p>
+      <h2 id="imagesplit-gallery-heading">Layer decomposition results</h2>
+      <p>Actual outputs from the 1092 × 2000 reference anime character sheet. Click any image to inspect closely.</p>
+    </div>
+  </div>
+  <div class="proj-gallery">
+    {gallery.map((item) => (
+      <figure class:list={[item.wide && 'is-wide']}>
+        <button
+          type="button"
+          class:list={[
+            'lightbox-trigger',
+            item.variant === 'contain' && 'lightbox-trigger--contain',
+            item.variant === 'ice' && 'lightbox-trigger--ice',
+            item.variant === 'tall' && 'lightbox-trigger--tall',
+          ]}
+          data-lightbox-src={item.src}
+          data-lightbox-alt={item.alt}
+          data-lightbox-title={item.label}
+          data-lightbox-caption={item.caption}
+          data-lightbox-bg={item.bg}
+          aria-label={`Zoom image: ${item.label}`}
+        >
+          <img
+            src={item.src}
+            width={item.width}
+            height={item.height}
+            alt={item.alt}
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="lightbox-trigger__hint" aria-hidden="true">Zoom</span>
+        </button>
+        <figcaption>
+          <strong>{item.label}</strong>
+          <span>{item.caption}</span>
+        </figcaption>
       </figure>
     ))}
   </div>
 </section>
 
-<section class="project-section project-section--closing" aria-labelledby="imagesplit-presets-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Reference run</p>
-    <h2 id="imagesplit-presets-heading">Presets on a 1092 × 2000 character sheet</h2>
+<section id="benchmarks" class="proj-section" tabindex="-1" aria-labelledby="imagesplit-presets-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Measured runs</p>
+      <h2 id="imagesplit-presets-heading">Presets &amp; model evaluations</h2>
+    </div>
   </div>
+
   <div class="rwkv-table-wrap" tabindex="0" role="region" aria-labelledby="imagesplit-presets-caption">
     <table class="rwkv-table">
-      <caption id="imagesplit-presets-caption">Output layer counts across presets</caption>
+      <caption id="imagesplit-presets-caption">Preset output counts on the 1092 × 2000 character sheet</caption>
       <thead>
         <tr>
           <th scope="col">Preset</th>
+          <th scope="col">Pointer / VLM</th>
           <th scope="col" class="is-num">Cutouts</th>
           <th scope="col" class="is-num">Exported layers</th>
           <th scope="col">Recomposed diff</th>
         </tr>
       </thead>
       <tbody>
-        <tr><th scope="row">Featherweight</th><td data-label="Cutouts" class="is-num">9</td><td data-label="Exported layers" class="is-num">10</td><td data-label="Recomposed diff">0 px</td></tr>
-        <tr><th scope="row">Light-Pro</th><td data-label="Cutouts" class="is-num">13</td><td data-label="Exported layers" class="is-num">15</td><td data-label="Recomposed diff">0 px</td></tr>
-        <tr><th scope="row">4K Studio</th><td data-label="Cutouts" class="is-num">19</td><td data-label="Exported layers" class="is-num">135</td><td data-label="Recomposed diff">0 px</td></tr>
+        <tr>
+          <th scope="row">Featherweight (Option 1)</th>
+          <td data-label="Pointer / VLM">No pointer · local only</td>
+          <td data-label="Cutouts" class="is-num">9</td>
+          <td data-label="Exported layers" class="is-num">10</td>
+          <td data-label="Recomposed diff">0 px</td>
+        </tr>
+        <tr>
+          <th scope="row">Light-Pro (Option 2)</th>
+          <td data-label="Pointer / VLM">Molmo3-4B · Qwen3.5-4B</td>
+          <td data-label="Cutouts" class="is-num">13</td>
+          <td data-label="Exported layers" class="is-num">15</td>
+          <td data-label="Recomposed diff">0 px</td>
+        </tr>
+        <tr class="is-highlight">
+          <th scope="row">4K Studio (Option 3)</th>
+          <td data-label="Pointer / VLM">Molmo3-4B · Qwen3.5-9B</td>
+          <td data-label="Cutouts" class="is-num">19</td>
+          <td data-label="Exported layers" class="is-num">135</td>
+          <td data-label="Recomposed diff">0 px</td>
+        </tr>
       </tbody>
     </table>
   </div>
+
+  <div class="rwkv-table-wrap" tabindex="0" role="region" aria-labelledby="imagesplit-models-caption">
+    <table class="rwkv-table">
+      <caption id="imagesplit-models-caption">Selected model comparisons (Colab T4 / L4 runs)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Experiment</th>
+          <th scope="col">Hardware</th>
+          <th scope="col">Observed outcome</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Molmo3-4B vs. Molmo3-8B</th>
+          <td data-label="Hardware">Reference sheet</td>
+          <td data-label="Observed outcome">Molmo3-4B returned 11 grounded points (10.0 GB peak VRAM); Molmo3-8B returned 0 points in the same run.</td>
+        </tr>
+        <tr>
+          <th scope="row">Synthetic tandem</th>
+          <td data-label="Hardware">Colab T4</td>
+          <td data-label="Observed outcome">Molmo3-4B → SAM 2.1 Tiny → Sharp-MiniCPM5-2B assigned 6 regions vs. 3 for manual-point control. Qwen3.5-9B &amp; MiniCPM5-15B returned 6/6 valid IDs; Inkling-2-Mini timed out.</td>
+        </tr>
+        <tr>
+          <th scope="row">Qwen3.5 grouping codes</th>
+          <td data-label="Hardware">Reference sheet</td>
+          <td data-label="Observed outcome">Qwen3.5-4B returned 15/18 valid category codes; Qwen3.5-9B returned 17/18 valid category codes.</td>
+        </tr>
+        <tr>
+          <th scope="row">WOW-Seg labeling probe</th>
+          <td data-label="Hardware">Colab L4</td>
+          <td data-label="Observed outcome">Classified 15 supplied masks across 3 context views; recognized cape but repeatedly missed fine eye parts—excluded from final separation.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="details" class="proj-section" tabindex="-1" aria-labelledby="is-details-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">CLI &amp; limitations</p>
+      <h2 id="is-details-heading">Technical controls &amp; honest boundaries</h2>
+    </div>
+  </div>
+  <div class="proj-accordion">
+    <details>
+      <summary>Headless CLI &amp; mask refinement flags</summary>
+      <div class="proj-accordion__body">
+        <p>Run headless with built-in presets or pass one or more external Mask ZIPs generated via Colab SAM 3.1 / 2.1:</p>
+        <pre><code>python -m imagesplit --cli --input .\image.png --output .\output \
+  --preset option2_light_pro --domain anime_live2d \
+  --audit-ownership --proposal-soft-edges --proposal-ink review \
+  --proposal-front-aa --verified-underdraw --ora</code></pre>
+      </div>
+    </details>
+    <details>
+      <summary>Supported domains &amp; Mask ZIP contract</summary>
+      <div class="proj-accordion__body">
+        <p>Four domains are supported: <code>anime_live2d</code>, <code>2d_painterly</code>, <code>2d_graphic</code>, and <code>3d_photo</code> (which can also export depth and normal passes). Any external segmenter can plug in via a ZIP containing <code>report.json</code> (with <code>source_size</code>, optional <code>source_sha256</code>, and packed NumPy bitmasks plus optional crop-local float16 probability maps).</p>
+      </div>
+    </details>
+    <details>
+      <summary>What exact recomposition does—and does not—prove</summary>
+      <div class="proj-accordion__body">
+        <p>A <strong>0 px recomposed diff</strong> proves perfect source fidelity when layers are stacked untouched. True edit quality also depends on boundary accuracy, thin-detail recall, zero background bleed, and clean underdraw when moving parts. The 70-layer final separation uses saved reviewed masks and manually marked eye samples followed by the shared automated ownership audit; ambiguous outlines remain preserved in <em>Needs Review</em>.</p>
+      </div>
+    </details>
+  </div>
+  <p class="proj-note"><strong>Verification snapshot:</strong> Shared audit log on the reference sheet recovered 2,930 unresolved pixels, reassigned 864 edge pixels, resolved 17 enclosed specks and 42 thin-gap pixels, and retained 7 disputed model pixels for review.</p>
 </section>

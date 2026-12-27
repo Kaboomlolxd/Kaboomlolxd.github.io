@@ -1,26 +1,422 @@
 ---
+import ProjectSectionNav from '../ProjectSectionNav.astro';
+
 const { embedded = false } = Astro.props;
 const TitleTag = embedded ? 'h2' : 'h1';
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'videos', label: 'Before / after' },
+  { id: 'results', label: '100-run results' },
+  { id: 'implementation', label: 'System & training' },
+  { id: 'lessons', label: 'Lessons & team' },
+];
+
+// Real 100-episode inference evaluation from InferenceResults_20260717_225347.csv
+// [durationSeconds, baseRoleRemainingHP, isWin (1=win, 0=loss), runNumber]
+const episodes: Array<[number, number, number, number]> = [
+  [55.217, 0.0, 0, 1], [21.033, 62.5, 1, 2], [19.533, 100.0, 1, 3], [17.133, 85.0, 1, 4], [29.75, 85.0, 1, 5],
+  [35.067, 10.0, 1, 6], [29.117, 55.0, 1, 7], [38.483, 85.0, 1, 8], [16.833, 85.0, 1, 9], [19.833, 85.0, 1, 10],
+  [16.217, 85.0, 1, 11], [33.567, 32.5, 1, 12], [20.183, 85.0, 1, 13], [21.633, 77.5, 1, 14], [12.383, 100.0, 1, 15],
+  [25.833, 62.5, 1, 16], [16.55, 100.0, 1, 17], [16.167, 77.5, 1, 18], [15.267, 100.0, 1, 19], [41.717, 40.0, 1, 20],
+  [31.833, 62.5, 1, 21], [12.683, 100.0, 1, 22], [35.783, 17.5, 1, 23], [24.933, 62.5, 1, 24], [33.983, 32.5, 1, 25],
+  [34.533, 2.5, 1, 26], [32.783, 40.0, 1, 27], [47.15, 62.5, 1, 28], [29.417, 85.0, 1, 29], [35.183, 32.5, 1, 30],
+  [12.317, 100.0, 1, 31], [12.567, 100.0, 1, 32], [15.267, 100.0, 1, 33], [18.617, 85.0, 1, 34], [27.983, 77.5, 1, 35],
+  [33.983, 47.5, 1, 36], [30.65, 47.5, 1, 37], [20.133, 62.5, 1, 38], [29.783, 47.5, 1, 39], [27.05, 70.0, 1, 40],
+  [24.567, 47.5, 1, 41], [13.55, 100.0, 1, 42], [12.333, 100.0, 1, 43], [30.333, 70.0, 1, 44], [19.283, 62.5, 1, 45],
+  [19.817, 85.0, 1, 46], [18.633, 100.0, 1, 47], [13.55, 100.0, 1, 48], [24.633, 70.0, 1, 49], [34.817, 85.0, 1, 50],
+  [21.65, 100.0, 1, 51], [25.767, 62.5, 1, 52], [34.833, 55.0, 1, 53], [21.617, 70.0, 1, 54], [24.683, 62.5, 1, 55],
+  [12.333, 100.0, 1, 56], [23.433, 85.0, 1, 57], [15.033, 100.0, 1, 58], [25.167, 100.0, 1, 59], [24.267, 62.5, 1, 60],
+  [33.083, 85.0, 1, 61], [30.017, 40.0, 1, 62], [22.517, 70.0, 1, 63], [20.417, 47.5, 1, 64], [22.767, 85.0, 1, 65],
+  [17.133, 85.0, 1, 66], [23.433, 47.5, 1, 67], [28.467, 70.0, 1, 68], [20.45, 62.5, 1, 69], [18.65, 85.0, 1, 70],
+  [23.733, 100.0, 1, 71], [21.567, 85.0, 1, 72], [18.683, 100.0, 1, 73], [22.833, 62.5, 1, 74], [23.483, 62.5, 1, 75],
+  [18.033, 100.0, 1, 76], [28.467, 77.5, 1, 77], [20.133, 100.0, 1, 78], [21.867, 100.0, 1, 79], [20.133, 62.5, 1, 80],
+  [25.533, 62.5, 1, 81], [19.233, 85.0, 1, 82], [36.933, 62.5, 1, 83], [22.167, 100.0, 1, 84], [20.783, 77.5, 1, 85],
+  [23.133, 47.5, 1, 86], [28.55, 70.0, 1, 87], [19.217, 77.5, 1, 88], [17.433, 100.0, 1, 89], [36.867, 0.0, 0, 90],
+  [26.45, 62.5, 1, 91], [27.683, 40.0, 1, 92], [45.983, 2.5, 1, 93], [20.15, 62.5, 1, 94], [38.433, 32.5, 1, 95],
+  [22.517, 70.0, 1, 96], [23.783, 70.0, 1, 97], [27.383, 47.5, 1, 98], [35.967, 40.0, 1, 99], [24.033, 77.5, 1, 100],
+];
+
+// Plot bounds: x = Duration 10..58s -> 74..930; y = HP 0..100 -> 266..30
+const mapX = (s: number) => 74 + ((s - 10) / 48) * 856;
+const mapY = (hp: number) => 266 - (hp / 100) * 236;
+const meanDurX = mapX(24.87);
+const meanWinHpY = mapY(71.22);
+
+const implGallery = [
+  {
+    src: '/images/combat-cpp-roll.png',
+    width: 968,
+    height: 804,
+    alt: 'C++ implementation of ABaseRole::Roll() checking stamina, combat flags, and playing directional roll animation montages.',
+    label: 'C++ combat action · ABaseRole::Roll()',
+    caption: 'Policy outputs call the exact same stamina-gated C++ character functions used by human controls.',
+    variant: 'contain',
+    bg: '#fff',
+  },
+  {
+    src: '/images/combat-bp-interface.png',
+    width: 997,
+    height: 736,
+    alt: 'Unreal Engine 5 Blueprint graph connecting Learning Agents Get Float Action nodes to Move Forward and Roll.',
+    label: 'Blueprint action interface',
+    caption: 'Translates PPO policy outputs into high-level movement, attack, rotation, and roll commands.',
+    variant: 'contain',
+    bg: '#141416',
+  },
+  {
+    src: '/images/combat-tb-short.png',
+    width: 2048,
+    height: 1044,
+    alt: 'TensorBoard dashboard from a shorter early PPO run showing noisy return, reward, and episode length curves.',
+    label: 'TensorBoard · early short run (~900 steps)',
+    caption: 'Partial signal visible, but return and episode length remain noisy without producing a reliable winning strategy.',
+    variant: 'contain',
+    bg: '#fff',
+  },
+  {
+    src: '/images/combat-tb-final.png',
+    width: 2048,
+    height: 1044,
+    alt: 'TensorBoard dashboard from the final 6,000-step PPO run where average return rises, reward sum climbs, and episode length drops.',
+    label: 'TensorBoard · final run (~6k steps)',
+    caption: 'Sustained rise in average return and reward sum alongside falling episode length as the agent beats the boss faster.',
+    variant: 'contain',
+    bg: '#fff',
+  },
+];
 ---
-<section class="project-hero" aria-labelledby="combat-project-heading">
-  <div class="project-hero__copy">
-    <p class="eyebrow">Unreal Engine 5 · C++ · PPO · Group Project</p>
-    <TitleTag id="combat-project-heading" class="project-title">Combat Learning Agent</TitleTag>
-    <p class="project-hero__lead">Real-time melee combat agent trained with UE5 Learning Agents and PPO against a rule-based boss.</p>
-    <div class="project-actions">
-      <a class="button button--primary" href="https://ericxucui.github.io/CombatLearningAgent/" target="_blank" rel="noreferrer">Project site <span aria-hidden="true">↗</span></a>
-      <a class="button" href="https://github.com/EricXuCui/CombatLearningAgent" target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span></a>
+
+<section class="proj-hero" aria-labelledby="combat-project-heading">
+  <div class="proj-hero__grid">
+    <div class="proj-hero__copy">
+      <p class="proj-eyebrow">Unreal Engine 5 · C++ · PPO · McGill Research Showcase</p>
+      <TitleTag id="combat-project-heading" class="proj-title">Combat Learning Agent</TitleTag>
+      <p class="proj-lead">A reinforcement-learning melee fighter trained with Unreal Engine 5 Learning Agents and PPO against a rule-based boss—achieving a 98% win rate across 100 recorded evaluation duels.</p>
+      <ul class="proj-hero__chips">
+        <li>UE5 Learning Agents</li>
+        <li>Proximal Policy Optimization</li>
+        <li>C++ + Blueprint bridge</li>
+        <li>Behavior-tree boss</li>
+        <li>TensorBoard tracking</li>
+      </ul>
+      <div class="proj-hero__actions">
+        <a class="button button--primary" href="https://ericxucui.github.io/CombatLearningAgent/" target="_blank" rel="noreferrer">Project site <span aria-hidden="true">↗</span></a>
+        <a class="button" href="https://github.com/EricXuCui/CombatLearningAgent" target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span></a>
+        <a class="button" href="#videos">Watch before / after</a>
+      </div>
+      <p class="proj-credit">McGill School of Computer Science · Eric Xu Cui (lead), Matthew Tan Yin Sian, Jincheng (Jason) Shen.</p>
     </div>
-    <p class="project-credit">With Eric Xu Cui &amp; Matthew Tan Yin Sian.</p>
+
+    <figure class="proj-hero__media">
+      <img
+        src="/images/combat-agent-better-poster.jpg"
+        width="1280"
+        height="720"
+        alt="Trained PPO combat agent fighting the rule-based sword boss inside Unreal Engine 5"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <figcaption>Final trained PPO agent trading blows with the behavior-tree boss in UE5.</figcaption>
+    </figure>
+  </div>
+
+  <div class="proj-kpis" role="list" aria-label="100-episode evaluation metrics">
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">98%</span>
+      <span class="proj-kpi__label">Win rate (98 / 100)</span>
+      <span class="proj-kpi__meta">Both losses left boss at 10 HP</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">23 / 100</span>
+      <span class="proj-kpi__label">Flawless wins</span>
+      <span class="proj-kpi__meta">Finished at 100 remaining HP</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">71.2 HP</span>
+      <span class="proj-kpi__label">Mean HP in wins</span>
+      <span class="proj-kpi__meta">Median 70.0 HP remaining</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">24.9 s</span>
+      <span class="proj-kpi__label">Mean duel duration</span>
+      <span class="proj-kpi__meta">Median 23.4 s · fastest 12.3 s</span>
+    </div>
   </div>
 </section>
 
-<section class="project-section project-section--closing" aria-labelledby="combat-visual-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Architecture</p>
-    <h2 id="combat-visual-heading">PPO training loop</h2>
+<ProjectSectionNav sections={sections} />
+
+<section id="overview" class="proj-section" tabindex="-1" aria-labelledby="combat-overview-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">What it is</p>
+      <h2 id="combat-overview-heading">Teaching a policy to fight using human controls</h2>
+    </div>
   </div>
-  <figure style="margin:0;max-width:60rem">
-    <img src="/images/combat-learning-agent.jpg" alt="PPO interaction framework for Combat Learning Agent" style="width:100%;height:auto;border:1px solid var(--line);border-radius:1rem;background:#000" />
-  </figure>
+  <div class="proj-brief">
+    <article class="proj-brief__card">
+      <h3>What this project is about</h3>
+      <p>Built for the McGill Undergraduate Research Showcase and refined afterward, Combat Learning Agent tests whether a reinforcement-learning policy trained with Proximal Policy Optimization (PPO) inside Unreal Engine 5 can master real-time melee combat against a scripted behavior-tree boss.</p>
+      <p>Observations describe the live combat state, the PPO policy emits high-level movement, attack, rotation, and defensive commands, and rewards derive strictly from combat events and episode outcomes.</p>
+    </article>
+    <article class="proj-brief__card proj-brief__card--accent">
+      <h3>Why it's special</h3>
+      <ul class="proj-bullets">
+        <li><strong>No engine cheating:</strong> The policy cannot teleport, read hidden future frames, or override animation states directly—it calls the exact same stamina-gated C++ character functions (<code>MoveForward</code>, <code>Roll</code>, attacks, defense) available to a human player.</li>
+        <li><strong>Real iteration past the demo:</strong> The early showcase build still lost reliably. Post-showcase redesigns of reward shaping, action timing, memory settings, and run length lifted it from chaotic spamming to a <strong>98/100</strong> recorded win rate.</li>
+        <li><strong>Transparent raw data:</strong> All 100 recorded evaluation runs—including the two narrow defeats where the boss survived on 10 HP—are published as an open CSV.</li>
+      </ul>
+    </article>
+  </div>
 </section>
+
+<section id="videos" class="proj-section" tabindex="-1" aria-labelledby="combat-videos-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Recorded footage</p>
+      <h2 id="combat-videos-heading">Early training vs. final policy</h2>
+      <p>Muted, web-compressed 720p clips from Unreal Engine 5 showing the jump from hesitant early exploration to decisive boss duels.</p>
+    </div>
+  </div>
+  <div class="proj-video-grid">
+    <figure>
+      <video
+        class="proj-video"
+        src="/media/combat-agent-fail.mp4"
+        poster="/images/combat-agent-fail-poster.jpg"
+        width="1280"
+        height="720"
+        controls
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        loading="lazy"
+        aria-label="Early-stage PPO policy struggling against the boss during training"
+      ></video>
+      <figcaption><strong>Early training (0:06)</strong> — Unstable movement, awkward spacing, and missed exchanges before reward/timing tuning.</figcaption>
+    </figure>
+    <figure>
+      <video
+        class="proj-video"
+        src="/media/combat-agent-better.mp4"
+        poster="/images/combat-agent-better-poster.jpg"
+        width="1280"
+        height="720"
+        controls
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        loading="lazy"
+        aria-label="Improved PPO policy dodging and defeating the rule-based boss after continued training"
+      ></video>
+      <figcaption><strong>Final policy (0:25)</strong> — Tighter spacing, active dodging/engagement, and consistent finishes.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="results" class="proj-section" tabindex="-1" aria-labelledby="combat-results-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Evaluation</p>
+      <h2 id="combat-results-heading">100 recorded inference duels</h2>
+      <p>Every point below plots one recorded episode from <code>InferenceResults_20260717_225347.csv</code>: faster duels finish cleanly with high HP, while the only two losses dragged past 36 s and left the boss at just 10 HP.</p>
+    </div>
+    <p class="proj-section__context">98 wins · 2 losses · n = 100</p>
+  </div>
+
+  <figure class="arch-card" style="margin:0">
+    <svg
+      class="combat-scatter-svg"
+      role="img"
+      viewBox="0 0 980 326"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-labelledby="combat-scatter-title combat-scatter-desc"
+    >
+      <title id="combat-scatter-title">Remaining HP versus episode duration across 100 evaluation episodes</title>
+      <desc id="combat-scatter-desc">Scatter plot of 100 Unreal Engine 5 inference runs. 98 agent wins cluster between 12.3 and 47.2 seconds with 23 flawless 100 HP wins and a mean remaining HP of 71.2. Two losses occur at 36.9 seconds and 55.2 seconds with 0 agent HP and 10 boss HP remaining.</desc>
+
+      <!-- Horizontal gridlines -->
+      {[0, 25, 50, 75, 100].map((hp) => (
+        <g>
+          <line x1="74" y1={mapY(hp)} x2="930" y2={mapY(hp)} stroke="#24242b" stroke-width="1" />
+          <text x="62" y={mapY(hp) + 4} fill="#a8a8b4" font-size="11.5" text-anchor="end" font-variant-numeric="tabular-nums">{hp}</text>
+        </g>
+      ))}
+
+      <!-- Vertical gridlines -->
+      {[10, 20, 30, 40, 50].map((s) => (
+        <g>
+          <line x1={mapX(s)} y1="30" x2={mapX(s)} y2="266" stroke="#1f1f26" stroke-width="1" />
+          <text x={mapX(s)} y="286" fill="#a8a8b4" font-size="11.5" text-anchor="middle" font-variant-numeric="tabular-nums">{s}s</text>
+        </g>
+      ))}
+
+      <!-- Mean reference lines -->
+      <line x1={meanDurX} y1="30" x2={meanDurX} y2="266" stroke="#787886" stroke-width="1.2" stroke-dasharray="5 5" />
+      <text x={meanDurX + 6} y="24" fill="#d0d0dc" font-size="11">Mean duration · 24.9 s</text>
+
+      <line x1="74" y1={meanWinHpY} x2="930" y2={meanWinHpY} stroke="#787886" stroke-width="1.2" stroke-dasharray="5 5" />
+      <text x="926" y={meanWinHpY - 7} fill="#d0d0dc" font-size="11" text-anchor="end">Mean win HP · 71.2</text>
+
+      <!-- Axis labels -->
+      <text x="502" y="314" fill="#c8c8d4" font-size="12" text-anchor="middle">Episode duration (seconds)</text>
+      <text x="20" y="148" fill="#c8c8d4" font-size="12" text-anchor="middle" transform="rotate(-90 20 148)">Agent remaining HP</text>
+
+      <!-- Data points: wins (white circles) & losses (hollow ring with cross) -->
+      {episodes.map(([dur, hp, win, run]) => {
+        const cx = mapX(dur).toFixed(1);
+        const cy = mapY(hp).toFixed(1);
+        return win === 1 ? (
+          <circle cx={cx} cy={cy} r="4.8" fill="#ffffff" fill-opacity="0.82" stroke="#08080a" stroke-width="0.9">
+            <title>{`Run #${run} · Win · ${hp} HP · ${dur.toFixed(1)} s`}</title>
+          </circle>
+        ) : (
+          <g>
+            <circle cx={cx} cy={cy} r="6.8" fill="#050507" stroke="#f87171" stroke-width="2">
+              <title>{`Run #${run} · Loss · Boss left at 10 HP · ${dur.toFixed(1)} s`}</title>
+            </circle>
+            <text x={Number(cx)} y={Number(cy) - 12} fill="#fca5a5" font-size="10.5" text-anchor="middle">{`#${run} loss (boss 10 HP)`}</text>
+          </g>
+        );
+      })}
+    </svg>
+    <figcaption class="arch-card__caption">
+      <strong style="color:#fff">Legend:</strong> White dots = Agent wins (98 runs; 23 stacked along 100 HP). Red rings = Boss wins (runs #1 at 55.2 s and #90 at 36.9 s; boss had 10 HP left in both). Source: <a href="https://ericxucui.github.io/CombatLearningAgent/data/InferenceResults_20260717_225347.csv" target="_blank" rel="noreferrer">raw CSV</a>.
+    </figcaption>
+  </figure>
+
+  <div class="rwkv-table-wrap" tabindex="0" role="region" aria-labelledby="combat-table-caption">
+    <table class="rwkv-table">
+      <caption id="combat-table-caption">Summary statistics across all 100 evaluation episodes</caption>
+      <thead>
+        <tr>
+          <th scope="col">Metric</th>
+          <th scope="col" class="is-num">Value</th>
+          <th scope="col">Context</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="is-highlight">
+          <th scope="row">Agent wins / Boss wins</th>
+          <td data-label="Value" class="is-num">98 / 2</td>
+          <td data-label="Context">98% win rate against the rule-based behavior-tree boss</td>
+        </tr>
+        <tr>
+          <th scope="row">Flawless wins (100 HP)</th>
+          <td data-label="Value" class="is-num">23</td>
+          <td data-label="Context">57 / 100 wins finished with at least 70 HP remaining</td>
+        </tr>
+        <tr>
+          <th scope="row">Mean / median HP in wins</th>
+          <td data-label="Value" class="is-num">71.22 / 70.0</td>
+          <td data-label="Context">Lowest winning HP was 2.5 (runs #26 and #93)</td>
+        </tr>
+        <tr>
+          <th scope="row">Mean / median duration</th>
+          <td data-label="Value" class="is-num">24.87 s / 23.43 s</td>
+          <td data-label="Context">Fastest win: 12.32 s · longest episode: 55.22 s</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="implementation" class="proj-section" tabindex="-1" aria-labelledby="combat-impl-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">System &amp; training</p>
+      <h2 id="combat-impl-heading">PPO loop, C++ interface &amp; TensorBoard curves</h2>
+      <p>Click any image to inspect the code, Blueprint wiring, or TensorBoard scalars in detail.</p>
+    </div>
+  </div>
+
+  <ol class="proj-flow">
+    <li>
+      <span class="proj-flow__step">01 · Observe</span>
+      <strong>Combat state vector</strong>
+      <span>Relative encounter telemetry fed into UE5 Learning Agents encoder networks.</span>
+    </li>
+    <li>
+      <span class="proj-flow__step">02 · Decide</span>
+      <strong>PPO policy output</strong>
+      <span>High-level float &amp; discrete commands for movement, rotation, attack, block, and roll.</span>
+    </li>
+    <li>
+      <span class="proj-flow__step">03 · Execute</span>
+      <strong>C++ character logic</strong>
+      <span>Stamina checks, combat lockouts, and animation montages run identically to human input.</span>
+    </li>
+    <li>
+      <span class="proj-flow__step">04 · Reward</span>
+      <strong>Event &amp; outcome shaping</strong>
+      <span>Signals damage traded, survival, and boss defeat while discouraging spammy loops.</span>
+    </li>
+  </ol>
+
+  <div class="proj-gallery">
+    {implGallery.map((item) => (
+      <figure>
+        <button
+          type="button"
+          class="lightbox-trigger lightbox-trigger--contain"
+          data-lightbox-src={item.src}
+          data-lightbox-alt={item.alt}
+          data-lightbox-title={item.label}
+          data-lightbox-caption={item.caption}
+          data-lightbox-bg={item.bg}
+          aria-label={`Zoom image: ${item.label}`}
+        >
+          <img
+            src={item.src}
+            width={item.width}
+            height={item.height}
+            alt={item.alt}
+            loading="lazy"
+            decoding="async"
+            style={`background: ${item.bg};`}
+          />
+          <span class="lightbox-trigger__hint" aria-hidden="true">Zoom</span>
+        </button>
+        <figcaption>
+          <strong>{item.label}</strong>
+          <span>{item.caption}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<section id="lessons" class="proj-section" tabindex="-1" aria-labelledby="combat-lessons-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">What actually mattered</p>
+      <h2 id="combat-lessons-heading">Development notes &amp; timeline</h2>
+    </div>
+  </div>
+  <ul class="proj-timeline">
+    <li>
+      <strong>1 · Showcase prototype</strong>
+      <span>Built the UE5 combat arena, behavior-tree boss, Learning Agents PPO integration, and initial C++/Blueprint action bridge for the McGill Undergraduate Research Showcase.</span>
+    </li>
+    <li>
+      <strong>2 · Post-showcase tuning</strong>
+      <span>Redesigned reward shaping, lengthened action intervals to kill jittery switching, audited memory configs (memory did not always help engagement), and ran longer stabilized PPO sessions.</span>
+    </li>
+    <li>
+      <strong>3 · Recorded evaluation</strong>
+      <span>Evaluated the stabilized final checkpoint across 100 episodes (98 wins, 2 narrow losses) and published the CSV, TensorBoard curves, design PDFs, and footage openly.</span>
+    </li>
+  </ul>
+  <p class="proj-note"><strong>Key RL lessons:</strong> Reward shaping dominated whether the policy learned spacing or exploited repetitive loops; overly short action intervals caused jittery twitching; failed runs frequently hit numerical instability, attack spamming, or turtle-like defense. <strong>Team:</strong> Eric Xu Cui (project lead, RL integration, training &amp; site), Matthew Tan Yin Sian (contributor), Jincheng / Jason Shen (contributor).</p>
+</section>
+
+<style>
+  .combat-scatter-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

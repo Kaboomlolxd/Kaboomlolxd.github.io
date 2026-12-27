@@ -3,14 +3,19 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import CombatLearningAgentProjectContent from '../../components/project-content/CombatLearningAgentProjectContent.astro';
+import ProjectPager from '../../components/ProjectPager.astro';
+import ProjectLightbox from '../../components/ProjectLightbox.astro';
 import '../../styles/global.css';
 import '../../styles/rwkv-visuals.css';
+import '../../styles/project-page.css';
 ---
-<BaseLayout title="Combat Learning Agent | Portfolio" description="UE5 Learning Agents PPO melee combat project.">
+<BaseLayout title="Combat Learning Agent | Jincheng Shen" description="UE5 Learning Agents PPO melee combat agent with 98% win rate across 100 recorded evaluation duels.">
   <Header />
   <main id="main-content" class="project-page">
     <a class="back-link" href="/#projects">← Back to projects</a>
     <CombatLearningAgentProjectContent />
+    <ProjectPager currentSlug="combat-learning-agent" />
   </main>
   <Footer />
+  <ProjectLightbox />
 </BaseLayout>

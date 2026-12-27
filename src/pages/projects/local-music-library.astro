@@ -3,14 +3,19 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import ProjectContent from '../../components/project-content/LibraryProjectContent.astro';
+import ProjectPager from '../../components/ProjectPager.astro';
+import ProjectLightbox from '../../components/ProjectLightbox.astro';
 import '../../styles/global.css';
 import '../../styles/rwkv-visuals.css';
+import '../../styles/project-page.css';
 ---
-<BaseLayout title="Music Playlist Manager | Portfolio" description="Local YouTube & Bilibili library with MusicBrainz grouping and unified playback.">
+<BaseLayout title="Music Playlist Manager | Jincheng Shen" description="Local YouTube & Bilibili library with MusicBrainz grouping, indexed SQLite, and unified browser playback.">
   <Header />
   <main id="main-content" class="project-page">
     <a class="back-link" href="/#projects">← Back to projects</a>
     <ProjectContent />
+    <ProjectPager currentSlug="local-music-library" />
   </main>
   <Footer />
+  <ProjectLightbox />
 </BaseLayout>

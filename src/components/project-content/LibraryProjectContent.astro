@@ -1,50 +1,300 @@
 ---
+import ProjectSectionNav from '../ProjectSectionNav.astro';
+
 const { embedded = false } = Astro.props;
 const TitleTag = embedded ? 'h2' : 'h1';
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'special', label: "Why it's special" },
+  { id: 'screens', label: 'Interface' },
+  { id: 'performance', label: '50k benchmarks' },
+  { id: 'details', label: 'Architecture & limits' },
+];
+
+const sqliteBench = [
+  { name: 'group_tracks(work)', detail: 'Song versions by MusicBrainz work ID', value: '60 ms', pct: 24.9, fill: 'primary' },
+  { name: 'group_tracks(artist)', detail: 'SQL GROUP BY + COUNT(*) OVER()', value: '81 ms', pct: 33.6, fill: '' },
+  { name: 'group_tracks(genre)', detail: 'Covering metadata index', value: '84 ms', pct: 34.9, fill: '' },
+  { name: 'group_tracks(language)', detail: 'Across Unicode / CJK scripts', value: '103 ms', pct: 42.7, fill: '' },
+  { name: 'group_tracks(year)', detail: 'Release year aggregation', value: '121 ms', pct: 50.2, fill: '' },
+  { name: 'group_tracks(album)', detail: 'Paginated (60 cards / page)', value: '122 ms', pct: 50.6, fill: '' },
+  { name: 'group_tracks(tag)', detail: 'Streaming cursor + set dedup', value: '241 ms', pct: 100, fill: 'hatch' },
+];
+
 const media = [
-  { src: '/images/local-music-library-groups-genres.png', alt: 'Groups tab showing genres across YouTube and Bilibili tracks.', label: 'Groups · Genres' },
-  { src: '/images/local-music-library-groups-versions.png', alt: 'Song versions linked by MusicBrainz work ID.', label: 'Groups · Song versions' },
-  { src: '/images/local-music-library-home.png', alt: 'Music Playlist Manager dashboard and queue.', label: 'Dashboard & queue' },
-  { src: '/images/local-music-library-library.png', alt: 'Library filters and ratings view.', label: 'Filters & ratings' },
-  { src: '/images/local-music-library-subscriptions.png', alt: 'Automated subscriptions view.', label: 'Subscriptions' },
+  {
+    src: '/images/local-music-library-library-v6.png',
+    width: 1280,
+    height: 800,
+    alt: 'Local Media Library main Library view showing unified YouTube and Bilibili tracks, Smart Playlists, queue controls, and filter bar.',
+    label: 'Library · unified YT & Bilibili tracks',
+    caption: 'Filter, sort, rate, and queue YouTube and Bilibili tracks together—with Smart Playlists and deliberate repeats preserved.',
+    wide: true,
+  },
+  {
+    src: '/images/local-music-library-groups-genres.png',
+    width: 1024,
+    height: 676,
+    alt: 'Groups tab showing Electronic, Lo-Fi, City Pop, Soundtrack, Ambient, and Indie genre cards across YouTube and Bilibili.',
+    label: 'Groups · genres across providers',
+    caption: 'SQLite-aggregated genre cards with YouTube/Bilibili split, one-click Play, and + Smart Playlist actions.',
+  },
+  {
+    src: '/images/local-music-library-groups-versions.png',
+    width: 1024,
+    height: 676,
+    alt: 'Groups tab showing Song versions linked across YouTube, Bilibili, and different languages via MusicBrainz work ID.',
+    label: 'Groups · cross-provider song versions',
+    caption: 'Links originals, remixes, piano covers, and Chinese/Japanese/English reuploads sharing one MusicBrainz work ID.',
+  },
+  {
+    src: '/images/local-music-library-subscriptions-v6.png',
+    width: 1280,
+    height: 800,
+    alt: 'Subscriptions and Inbox view with provider default playlists, review-only versus auto-save modes, and sync controls.',
+    label: 'Subscriptions & review inbox',
+    caption: 'Scheduled checks (manual through daily) with per-source Review Inbox or Auto-save destination playlists.',
+  },
+  {
+    src: '/images/local-music-library-channels-v6.png',
+    width: 1280,
+    height: 800,
+    alt: 'Channels view browsing YouTube and Bilibili uploaders with track counts and total views.',
+    label: 'Channels & creators',
+    caption: 'Inspect creators across both platforms, sort by tracks or views, and jump straight to filtered library views.',
+  },
 ];
 ---
-<section class="project-hero" aria-labelledby="library-project-heading">
-  <div class="project-hero__copy">
-    <p class="eyebrow">FastAPI · SQLite · Browser Extension · 2024 – Present</p>
-    <TitleTag id="library-project-heading" class="project-title">Music Playlist Manager</TitleTag>
-    <p class="project-hero__lead">Local YouTube and Bilibili library with MusicBrainz grouping, duplicate detection, and unified browser playback.</p>
-    <div class="project-actions">
-      <a class="button button--primary" href="https://github.com/Kaboomlolxd/Music-Library" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
+
+<section class="proj-hero" aria-labelledby="library-project-heading">
+  <div class="proj-hero__grid">
+    <div class="proj-hero__copy">
+      <p class="proj-eyebrow">FastAPI · SQLite · Browser Extension · v0.6.0 · 2024 – Present</p>
+      <TitleTag id="library-project-heading" class="proj-title">Music Playlist Manager</TitleTag>
+      <p class="proj-lead">A private, local-first YouTube and Bilibili library that unifies fragmented playlists with MusicBrainz metadata, duplicate/cover linking, scheduled subscriptions, and seamless browser-tab playback handoffs.</p>
+      <ul class="proj-hero__chips">
+        <li>MusicBrainz WS/2 (key-free)</li>
+        <li>Chrome &amp; Firefox/Zen ext</li>
+        <li>50k-track indexed SQLite</li>
+        <li>Smart Playlists</li>
+        <li>Zero cloud / links only</li>
+      </ul>
+      <div class="proj-hero__actions">
+        <a class="button button--primary" href="https://github.com/Kaboomlolxd/Music-Library" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
+        <a class="button" href="#screens">Explore UI</a>
+        <a class="button" href="#performance">50k benchmarks</a>
+      </div>
+    </div>
+
+    <figure class="proj-hero__media">
+      <img
+        src="/images/local-music-library-groups-genres.png"
+        width="1024"
+        height="676"
+        alt="Music Playlist Manager v0.6.0 Groups tab showing genres across YouTube and Bilibili"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <figcaption>Browse unified YouTube &amp; Bilibili collections by genre, artist, album, tag, or song version.</figcaption>
+    </figure>
+  </div>
+
+  <div class="proj-kpis" role="list" aria-label="Measured performance and version highlights">
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">60 ms</span>
+      <span class="proj-kpi__label">Work-ID grouping</span>
+      <span class="proj-kpi__meta">50k tracks · 335k metadata rows</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">4.7× faster</span>
+      <span class="proj-kpi__label">Relation scanning</span>
+      <span class="proj-kpi__meta">489 ms (down from 2,298 ms)</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">2 platforms</span>
+      <span class="proj-kpi__label">Unified playback queue</span>
+      <span class="proj-kpi__meta">Embedded YT ↔ background Bilibili tab</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">v0.6.0</span>
+      <span class="proj-kpi__label">Local desktop + ext</span>
+      <span class="proj-kpi__meta">Companion extension v0.6.1</span>
     </div>
   </div>
 </section>
 
-<section class="project-section" aria-labelledby="library-gallery-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Interface</p>
-    <h2 id="library-gallery-heading">Screens</h2>
+<ProjectSectionNav sections={sections} />
+
+<section id="overview" class="proj-section" tabindex="-1" aria-labelledby="lib-overview-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">What it is</p>
+      <h2 id="lib-overview-heading">One calm library for YouTube &amp; Bilibili</h2>
+    </div>
   </div>
-  <div class="project-gallery">
-    {media.map((item) => <figure><img src={item.src} alt={item.alt} loading="lazy" /><figcaption>{item.label}</figcaption></figure>)}
+  <div class="proj-brief">
+    <article class="proj-brief__card">
+      <h3>What this project is about</h3>
+      <p>Listening to music, anime OSTs, Vocaloid covers, and courses across both YouTube and Bilibili normally splits your playlists, history, and subscriptions across two incompatible ecosystems. Local Media Library stores links and metadata—never pirated downloads—in a loopback-only FastAPI + SQLite dashboard running on <code>127.0.0.1:8765</code>.</p>
+      <p>Bulk-import playlists, channels, or series, rate and tag tracks, organize deliberate repeats, track new uploads in a review inbox, and queue mixed YouTube + Bilibili playlists continuously without losing your place.</p>
+    </article>
+    <article class="proj-brief__card proj-brief__card--accent">
+      <h3>Why it's special</h3>
+      <ul class="proj-bullets">
+        <li><strong>Cross-language cover &amp; remix linking:</strong> Cleans title noise while keeping Unicode/CJK scripts, deduplicates before querying MusicBrainz WS/2 (key-free, 1.05 s rate limit), and links covers, remixes, and reuploads across English, Japanese, and Chinese via <code>musicbrainz_work_id</code>.</li>
+        <li><strong>True mixed-provider queue handoffs:</strong> Plays YouTube inline inside the dashboard and automatically hands Bilibili (and subsequent items) to a single reusable background tab via the companion Chrome / Firefox / Zen extension.</li>
+        <li><strong>Safe, non-destructive curation:</strong> User metadata overrides are never clobbered by provider refreshes; incomplete provider scans never wipe mirror playlists; relation suggestions require explicit review; soft-delete + Trash + undo + validated backups protect large collections.</li>
+        <li><strong>Engineered for 50,000+ tracks:</strong> SQLite covering indexes, window-function grouping, 60-card pagination, <code>AbortController</code> cancellation, and <code>content-visibility: auto</code> keep browsing instantaneous at scale.</li>
+      </ul>
+    </article>
   </div>
 </section>
 
-<section class="project-section project-section--closing" aria-labelledby="library-details-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Under the hood</p>
-    <h2 id="library-details-heading">How it works</h2>
+<section id="special" class="proj-section" tabindex="-1" aria-labelledby="lib-special-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Key workflows</p>
+      <h2 id="lib-special-heading">Built around real listening &amp; collection habits</h2>
+    </div>
   </div>
-  <div class="eng-highlights">
-    <article class="eng-highlight">
-      <span class="eng-highlight__kicker">Imports &amp; Playback</span>
-      <h3>Unified YouTube + Bilibili queue</h3>
-      <p>Bulk-imports playlists, channels, and series with scheduled subscriptions. Chrome and Firefox/Zen extensions hand playback between an embedded YouTube player and a background Bilibili tab.</p>
+  <div class="proj-cards">
+    <article class="proj-card">
+      <span class="proj-card__num">01 · Imports &amp; subscriptions</span>
+      <h3>Resilient batch sync</h3>
+      <p>Validates links before calling providers, isolates per-source failures so one broken playlist never stalls a batch, supports retry/resume, and optionally subscribes imported lists into a Review Inbox or Auto-add mode (hourly through daily).</p>
+      <ul class="proj-card__chips">
+        <li>Mirror safety</li>
+        <li>Per-source errors</li>
+      </ul>
     </article>
-    <article class="eng-highlight">
-      <span class="eng-highlight__kicker">Metadata &amp; Speed</span>
-      <h3>MusicBrainz + indexed SQLite</h3>
-      <p>Deduplicates before querying MusicBrainz WS/2 to pull artists, albums, ISRCs, and work IDs. Tested at 50k tracks (335k metadata rows): work grouping takes 60 ms; relation scanning runs in 489 ms (down from 2,298 ms).</p>
+    <article class="proj-card">
+      <span class="proj-card__num">02 · Smart discovery</span>
+      <h3>Deduplicated MusicBrainz</h3>
+      <p>Merges duplicate YT/Bilibili copies into one lookup, skips lectures/podcasts automatically, and fetches artist, album, genre, tags, multilingual aliases, ISRC, Wikidata, Discogs, and work IDs in one expanded <code>inc=</code> request.</p>
+      <ul class="proj-card__chips">
+        <li>No API key</li>
+        <li>Optional YT v3 batch</li>
+      </ul>
+    </article>
+    <article class="proj-card">
+      <span class="proj-card__num">03 · Browser extension</span>
+      <h3>Seamless playback &amp; markers</h3>
+      <p>Adds inline save controls on YouTube and Bilibili result cards (marking saved items cleanly without loud outlines), syncs playback end-events over WebSocket, and recovers existing player tabs on reconnect without restarting the song.</p>
+      <ul class="proj-card__chips">
+        <li>Chrome MV3</li>
+        <li>Firefox &amp; Zen XPI</li>
+      </ul>
     </article>
   </div>
+</section>
+
+<section id="screens" class="proj-section" tabindex="-1" aria-labelledby="library-gallery-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Interface · v0.6.0</p>
+      <h2 id="library-gallery-heading">Unified dark dashboard</h2>
+      <p>Fresh v0.6.0 captures populated with fictional demo tracks across YouTube and Bilibili. Click any screen to zoom.</p>
+    </div>
+  </div>
+  <div class="proj-gallery">
+    {media.map((item) => (
+      <figure class:list={[item.wide && 'is-wide']}>
+        <button
+          type="button"
+          class="lightbox-trigger"
+          data-lightbox-src={item.src}
+          data-lightbox-alt={item.alt}
+          data-lightbox-title={item.label}
+          data-lightbox-caption={item.caption}
+          data-lightbox-bg="#0b0e14"
+          aria-label={`Zoom image: ${item.label}`}
+        >
+          <img
+            src={item.src}
+            width={item.width}
+            height={item.height}
+            alt={item.alt}
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="lightbox-trigger__hint" aria-hidden="true">Zoom</span>
+        </button>
+        <figcaption>
+          <strong>{item.label}</strong>
+          <span>{item.caption}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<section id="performance" class="proj-section" tabindex="-1" aria-labelledby="lib-perf-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Large-library benchmarks</p>
+      <h2 id="lib-perf-heading">50,000 tracks · 335,000 metadata rows</h2>
+      <p>Measured after moving grouping from Python into indexed SQLite <code>GROUP BY</code> + <code>COUNT(*) OVER()</code> queries (ADR 0004).</p>
+    </div>
+    <p class="proj-section__context">Synthetic SQLite benchmark</p>
+  </div>
+
+  <div class="bench-card">
+    <div class="bench-card__head">
+      <h3>SQL-backed grouping latency</h3>
+      <span class="bench-card__badge">Lower is better · milliseconds</span>
+    </div>
+    <div class="bar-chart" role="list" aria-label="SQLite grouping latency at 50,000 tracks">
+      {sqliteBench.map((row) => (
+        <div class="bar-row" role="listitem">
+          <div class="bar-row__label">
+            <code>{row.name}</code>
+            <small>{row.detail}</small>
+          </div>
+          <div class="bar-row__track" aria-hidden="true">
+            <span
+              class:list={[
+                'bar-row__fill',
+                row.fill === 'primary' && 'bar-row__fill--primary',
+                row.fill === 'hatch' && 'bar-row__fill--hatch',
+              ]}
+              style={`--bar-pct: ${row.pct}%`}
+            ></span>
+          </div>
+          <div class="bar-row__value">{row.value}</div>
+        </div>
+      ))}
+    </div>
+    <p class="bench-card__note">Additional timings on the same 50k database: <code>list_creators(120)</code> ran in <strong>118 ms</strong>; <code>estimate_mb(missing)</code> ran in <strong>556 ms</strong>. Moving exact MusicBrainz/ISRC/work-ID matching ahead of the fuzzy token index cut <code>suggest_relations(500)</code> from <strong>2,298 ms → 489 ms</strong> (4.7× speedup).</p>
+  </div>
+</section>
+
+<section id="details" class="proj-section" tabindex="-1" aria-labelledby="lib-details-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Architecture &amp; limits</p>
+      <h2 id="lib-details-heading">Design decisions &amp; known boundaries</h2>
+    </div>
+  </div>
+  <div class="proj-accordion">
+    <details>
+      <summary>Why indexed SQLite instead of materialized trigger tables or Redis</summary>
+      <div class="proj-accordion__body">
+        <p>Two covering indexes—<code>idx_track_metadata_field_track</code> on <code>track_metadata(field, track_id)</code> and <code>idx_tracks_hidden_provider</code> on <code>tracks(hidden_at, provider)</code>—dropped grouping down to 60–122 ms at 50k tracks without the bug surface of trigger-maintained summary tables or external database daemons.</p>
+      </div>
+    </details>
+    <details>
+      <summary>How cross-provider relation matching avoids false positives</summary>
+      <div class="proj-accordion__body">
+        <p>The matcher evaluates exact <code>musicbrainz_recording_id</code>, <code>isrc</code>, and <code>musicbrainz_work_id</code> links first (catching covers and cross-script reuploads reliably), then optional local Chromaprint fingerprints for user-selected files on disk, and only then runs candidate-blocked fuzzy matching gated by a token-overlap pre-check.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Privacy &amp; honest limits</summary>
+      <div class="proj-accordion__body">
+        <p>Everything runs strictly on loopback <code>127.0.0.1</code> with no cloud sync or Spotify support. Provider cookies remain inside your browser; optional YouTube Data API v3 keys stay masked on read endpoints and excluded from exports. Autoplay restrictions, ads, or sign-in prompts on YouTube/Bilibili can still require a manual Play click during handoff, and niche doujin/Vocaloid releases may lack MusicBrainz coverage.</p>
+      </div>
+    </details>
+  </div>
+  <p class="proj-note"><strong>Source available:</strong> Licensed under PolyForm Noncommercial 1.0.0 with automated unit tests, JS syntax checks, and POSIX-path XPI/ZIP packaging checks for Firefox Add-ons compatibility.</p>
 </section>

@@ -37,11 +37,7 @@ body {
   will-change: transform;
 }
 .background-image-field::after {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, .54), rgba(0, 0, 0, .68));
-  content: '';
+  display: none;
 }
 .background-image {
   position: absolute;
@@ -54,7 +50,7 @@ body {
   transition: opacity 1.8s ease;
 }
 .background-image.is-active {
-  opacity: .45;
+  opacity: 1;
   scale: 1.04;
 }
 body > :not(.background-image-field) { position: relative; z-index: 3; }
@@ -94,6 +90,19 @@ button:focus-visible {
   width: auto;
   height: auto;
   overflow: visible;
+}
+
+.site-header,
+.site-footer,
+.back-link,
+.project-hero,
+.section-heading {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
+.project-hero .button,
+.project-hero .rwkv-kpi-strip {
+  text-shadow: none;
 }
 
 .site-header,

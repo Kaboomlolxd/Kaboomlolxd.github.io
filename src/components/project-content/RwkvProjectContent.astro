@@ -1,69 +1,175 @@
 ---
+import ProjectSectionNav from '../ProjectSectionNav.astro';
+
 const { embedded = false } = Astro.props;
 const TitleTag = embedded ? 'h2' : 'h1';
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'special', label: "Why it's special" },
+  { id: 'baselines', label: 'Benchmarks' },
+  { id: 'architecture', label: 'Architecture' },
+  { id: 'rwkv-demo', label: 'Interactive demo' },
+  { id: 'details', label: 'Backends & scope' },
+];
 ---
 
-<section class="project-hero" aria-labelledby="rwkv-project-heading">
-  <div class="project-hero__copy">
-    <p class="eyebrow">2026 – Present · Followed by RWKV creator BlinkDL</p>
-    <TitleTag id="rwkv-project-heading" class="project-title">SSD-streaming LLM inference engine</TitleTag>
-    <p class="project-hero__lead">Runs RWKV-7 and GGUF language models (including Qwen 3.5) directly from SSD when they do not fit in RAM or VRAM.</p>
-    <div class="project-actions">
-      <a class="button button--primary" href="https://github.com/Kaboomlolxd/SSD-RWKV-engine" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
-      <a class="button" href="#baselines">Comparisons</a>
-      <a class="button" href="#rwkv-demo">Interactive walkthrough</a>
+<section class="proj-hero" aria-labelledby="rwkv-project-heading">
+  <div class="proj-hero__grid">
+    <div class="proj-hero__copy">
+      <p class="proj-eyebrow">2026 – Present · Systems / ML Inference · Followed by RWKV creator BlinkDL</p>
+      <TitleTag id="rwkv-project-heading" class="proj-title">SSD-Streaming LLM Engine</TitleTag>
+      <p class="proj-lead">Runs RWKV-7 and GGUF language models (including Qwen 3.5) directly from SSD when they do not fit in RAM or VRAM—bypassing the OS page cache with <code>O_DIRECT</code>, async read-ahead, and speculative n-gram verification.</p>
+      <ul class="proj-hero__chips">
+        <li>O_DIRECT paging</li>
+        <li>RWKV-7 · Qwen 3.5 GGUF</li>
+        <li>CPU · Arc XPU · CUDA L4</li>
+        <li>Grouped-U8 native SG8</li>
+        <li>OpenAI-compatible API</li>
+      </ul>
+      <div class="proj-hero__actions">
+        <a class="button button--primary" href="https://github.com/Kaboomlolxd/SSD-RWKV-engine" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
+        <a class="button" href="#baselines">Benchmarks</a>
+        <a class="button" href="#rwkv-demo">Interactive walkthrough</a>
+      </div>
+    </div>
+
+    <figure class="proj-hero__media">
+      <img
+        src="/images/rwkv-ssd-preview.jpg"
+        width="1200"
+        height="643"
+        alt="SSD-streaming LLM inference engine CLI serving local completions over HTTP"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <figcaption>Local OpenAI-compatible HTTP server streaming packed model layers on demand.</figcaption>
+    </figure>
+  </div>
+
+  <div class="proj-kpis" role="list" aria-label="Measured throughput highlights">
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">10.50 tok/s</span>
+      <span class="proj-kpi__label">O_DIRECT grouped + prefetch</span>
+      <span class="proj-kpi__meta">Qwen 3.5 0.8B · 75% of T4 SSD limit</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">15.49 tok/s</span>
+      <span class="proj-kpi__label">+ n-gram prompt lookup</span>
+      <span class="proj-kpi__meta">Crosses ~13.2 tok/s 1-pass SSD wall</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">3.4× faster</span>
+      <span class="proj-kpi__label">Intel Arc 140V vs. CPU</span>
+      <span class="proj-kpi__meta">10.45 vs. 3.06 tok/s · −3.2 GiB RSS</span>
+    </div>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">98.2%</span>
+      <span class="proj-kpi__label">RAM parity with 2-layer cache</span>
+      <span class="proj-kpi__meta">RWKV-7 0.1B CPU · 52.13 vs. 53.07</span>
     </div>
   </div>
 </section>
 
+<ProjectSectionNav sections={sections} />
+
+<section id="overview" class="proj-section" tabindex="-1" aria-labelledby="rwkv-overview-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">What it is</p>
+      <h2 id="rwkv-overview-heading">Streaming model weights like virtual memory—deliberately</h2>
+    </div>
+  </div>
+  <div class="proj-brief">
+    <article class="proj-brief__card">
+      <h3>What this project is about</h3>
+      <p>Standard LLM runtimes expect an entire model to stay resident in VRAM or system RAM. When a checkpoint exceeds available memory, OS swapping thrashes unpredictably. This engine treats SSD storage as a first-class, measurable memory tier: recurrent state and tiny globals stay resident while large per-layer weight blocks stream through bounded caches and prefetch queues.</p>
+      <p>It unites two complementary runtimes under one CLI, OpenAI-compatible HTTP server, metrics collector, and Colab deployment runner: a custom <strong>RWKV-7 runtime pack engine</strong> (CPU <code>rwkv.cpp</code>, Intel Arc XPU, NVIDIA Albatross CUDA) and a <strong>Linux <code>O_DIRECT</code> GGUF pager</strong> driving a private <code>llama-server</code> for transformers and hybrids like Qwen 3.5.</p>
+    </article>
+    <article class="proj-brief__card proj-brief__card--accent">
+      <h3>Why it's special</h3>
+      <ul class="proj-bullets">
+        <li><strong>Breaks the naive 1-pass SSD ceiling:</strong> Combining grouped aligned reads, prefetch, and speculative n-gram prompt lookup pushed Qwen 3.5 0.8B to <strong>15.49 tok/s</strong> on repetitive text—past the T4 VM's ~13.2 tok/s raw sequential disk limit—by cutting reads from 42.4 GB to 21.7 GB.</li>
+        <li><strong>Page-cache honesty &amp; real counters:</strong> Uses <code>O_DIRECT</code> bypass, strict <code>provider_cache_bytes</code> vs. <code>provider_mmap_bytes</code> separation, and cold-eviction probes so benchmarks cannot fake SSD speed via warm RAM cache.</li>
+        <li><strong>Layer-outer multi-session batching:</strong> Sweeps each weight block once from disk across multiple sessions (2.67–3.27 aggregate tok/s vs. 1.34–1.60 independently on 0.1B CPU with exact parity).</li>
+        <li><strong>Followed by BlinkDL</strong> (creator of RWKV) and accompanied by two reproducible technical reports studying systems tradeoffs, quantization parity, and worker serving.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section id="special" class="proj-section" tabindex="-1" aria-labelledby="rwkv-special-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Key innovations</p>
+      <h2 id="rwkv-special-heading">Four engineering levers that matter under tight memory</h2>
+    </div>
+  </div>
+  <div class="proj-cards proj-cards--two">
+    <article class="proj-card">
+      <span class="proj-card__num">01 · Storage I/O</span>
+      <h3>Grouped <code>O_DIRECT</code> &amp; read-ahead</h3>
+      <p>Replaced 17,761 tiny per-tensor read syscalls with 3,061 grouped layer reads plus background read-ahead (1,100 prefetch hits), climbing from 8.57 tok/s (62% SSD bandwidth) to 10.50 tok/s (2.93 GB/s, 75% of the VM's raw ceiling).</p>
+    </article>
+    <article class="proj-card">
+      <span class="proj-card__num">02 · Quantized native ABI</span>
+      <h3>Packed-only <code>SG8</code> grouped-U8 in <code>rwkv.cpp</code></h3>
+      <p>Added a CPU-native grouped-U8 graph where large 2-D matrices stay shape-only in GGML and upload packed records straight from the provider. Reuses per-input group sums across output rows and passes exact 0.1B parity certificates (KL &lt; 0.005).</p>
+    </article>
+    <article class="proj-card">
+      <span class="proj-card__num">03 · Accelerator transfers</span>
+      <h3>Single-slab uploads on Intel Arc</h3>
+      <p>Replaced 2,116 blocking per-tensor H2D copies with 64 layer-sized slab uploads (up to 192 MiB) on Intel Arc 140V, cutting median 2.9B 1-token HTTP latency from 4.04 s to 1.94 s and <code>zeEventHostSynchronize</code> calls from 1,197 to 39 on 0.1B.</p>
+    </article>
+    <article class="proj-card">
+      <span class="proj-card__num">04 · Serving &amp; parity</span>
+      <h3>Shared-sweep &amp; spawned HTTP workers</h3>
+      <p>Four spawned ChatRWKV CPU workers reached 2.20 aggregate tok/s vs. 1.27 for one worker on four concurrent requests (zero failures, exact output match). Every backend path is gated by explicit capability probes and deterministic pack SHA-256 verification.</p>
+    </article>
+  </div>
+</section>
+
 <!-- CORE VISUAL: WHAT THE NUMBERS MEAN VS REAL BASELINES -->
-<section id="baselines" class="project-section" aria-labelledby="baselines-heading">
-  <div class="section-heading section-heading--row">
-    <div>
-      <p class="eyebrow">Context &amp; baselines</p>
+<section id="baselines" class="proj-section" tabindex="-1" aria-labelledby="baselines-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Context &amp; baselines</p>
       <h2 id="baselines-heading">How it compares to stock llama.cpp &amp; disk limits</h2>
     </div>
-    <p class="chart-context">Measured on Colab T4, L4, Intel Arc 140V, and AVX2 CPU</p>
+    <p class="proj-section__context">Colab T4, L4, Intel Arc 140V &amp; AVX2 CPU</p>
   </div>
 
   <!-- 1. Qwen 3.5 O_DIRECT vs raw T4 SSD bandwidth ceiling -->
-  <figure class="arch-card" style="margin-bottom:1.25rem">
+  <figure class="arch-card">
     <div class="bench-card__head" style="margin-bottom:1rem">
-      <h3 style="margin:0;font-size:1.1rem">1. GGUF <code>O_DIRECT</code> paging vs the T4 VM's raw SSD limit</h3>
+      <h3 style="margin:0;font-size:1.08rem">1. GGUF <code>O_DIRECT</code> paging vs. the T4 VM's raw SSD limit</h3>
       <span class="bench-card__badge">Qwen 3.5 0.8B · UD-IQ2_XXS (~295 MB/pass) · page cache bypassed</span>
     </div>
     <svg class="arch-card__svg" role="img" aria-label="Comparison of Qwen 3.5 0.8B O_DIRECT streaming speeds against the T4 VM raw SSD limit of 3.91 GB/s, roughly 13.2 tokens per second per weight pass" viewBox="0 0 1040 248" xmlns="http://www.w3.org/2000/svg">
-      <!-- Scale: 0..17.5 tok/s mapped to x = 250..870 (width 620) -->
-      <!-- 13.24 tok/s limit line => x = 250 + (13.24/17.5)*620 = 719 -->
       <line x1="719" y1="22" x2="719" y2="218" stroke="#888" stroke-width="1.5" stroke-dasharray="5 5" />
       <text x="719" y="14" fill="#d0d0d0" font-size="11.5" font-weight="600" text-anchor="middle">Raw 1-pass SSD limit · 3.91 GB/s (~13.2 tok/s)</text>
 
-      <!-- Row 1: Q4_0 -->
       <text x="10" y="54" fill="#d0d0d0" font-size="13.5">Q4_0 direct paging</text>
       <text x="10" y="70" fill="#888" font-size="11">Larger weights per pass</text>
       <rect x="250" y="42" width="169" height="22" rx="3" fill="#4f4f4f" />
       <text x="429" y="58" fill="#d0d0d0" font-size="12.5" font-variant-numeric="tabular-nums">4.76 tok/s</text>
 
-      <!-- Row 2: Per-tensor O_DIRECT -->
       <text x="10" y="98" fill="#d0d0d0" font-size="13.5">IQ2_XXS per-tensor</text>
-      <text x="10" y="114" fill="#888" font-size="11">17,761 read syscalls (sound-wave)</text>
+      <text x="10" y="114" fill="#888" font-size="11">17,761 read syscalls</text>
       <rect x="250" y="86" width="304" height="22" rx="3" fill="#777" />
       <text x="564" y="102" fill="#e6e6e6" font-size="12.5" font-variant-numeric="tabular-nums">8.57 tok/s (62% BW)</text>
 
-      <!-- Row 3: Grouped + read-ahead -->
       <text x="10" y="142" fill="#fff" font-size="13.5" font-weight="600">IQ2_XXS grouped + read-ahead</text>
       <text x="10" y="158" fill="#888" font-size="11">3,061 syscalls · 1,100 prefetch hits</text>
       <rect x="250" y="130" width="372" height="22" rx="3" fill="#b8b8b8" />
-      <rect x="628" y="130" width="194" height="22" rx="3" fill="#050505" />
+      <rect x="628" y="130" width="194" height="22" rx="3" fill="#0a0a0e" />
       <text x="633" y="146" fill="#fff" font-size="12.5" font-weight="600" font-variant-numeric="tabular-nums">10.50 tok/s · 2.93 GB/s (75%)</text>
 
-      <!-- Row 4: + n-gram speculative lookup -->
       <text x="10" y="186" fill="#fff" font-size="13.5" font-weight="700">+ n-gram prompt lookup</text>
       <text x="10" y="202" fill="#888" font-size="11">Verifies multiple tokens per disk pass</text>
       <rect x="250" y="174" width="549" height="22" rx="3" fill="#fff" />
       <text x="809" y="190" fill="#fff" font-size="12.5" font-weight="700" font-variant-numeric="tabular-nums">15.49 tok/s (repetitive text)</text>
 
-      <!-- Axis -->
       <line x1="250" y1="218" x2="870" y2="218" stroke="#333" stroke-width="1" />
       <text x="250" y="236" fill="#888" font-size="11">0</text>
       <text x="427" y="236" fill="#888" font-size="11" text-anchor="middle">5</text>
@@ -82,11 +188,10 @@ const TitleTag = embedded ? 'h2' : 'h1';
     <figcaption class="arch-card__caption">Normal token-by-token decoding cannot beat the dashed line without reading less from disk. Prompt lookup crosses it by halving reads (42.4 → 21.7 GB over 128 tokens; ~8 tok/s on non-repetitive prime numbers). Stock <code>llama.cpp</code> keeps weights resident in RAM/VRAM and runs much faster when a model fits; this <code>O_DIRECT</code> pager handles models that do not.</figcaption>
   </figure>
 
-  <!-- 2. Three direct baseline comparisons side by side -->
   <div class="bench-grid">
     <div class="bench-card">
       <div class="bench-card__head">
-        <h3>2. Stock <code>llama.cpp</code> vs microbatch tuning</h3>
+        <h3>2. Stock <code>llama.cpp</code> vs. microbatch tuning</h3>
         <span class="bench-card__badge">NVIDIA L4 · RWKV-7 191M Q4_K_M</span>
       </div>
       <div class="bar-chart" role="list" aria-label="RWKV-7 191M prefill throughput on L4">
@@ -98,7 +203,7 @@ const TitleTag = embedded ? 'h2' : 'h1';
 
     <div class="bench-card">
       <div class="bench-card__head">
-        <h3>3. Streamed vs resident GPU (Albatross)</h3>
+        <h3>3. Streamed vs. resident GPU (Albatross)</h3>
         <span class="bench-card__badge">NVIDIA L4 · RWKV-7 0.1B</span>
       </div>
       <div class="bar-chart" role="list" aria-label="Albatross L4 streaming versus resident VRAM">
@@ -106,12 +211,12 @@ const TitleTag = embedded ? 'h2' : 'h1';
         <div class="bar-row" role="listitem"><span class="bar-row__label">Streamed (<code>mmap</code> + FP16)<small>Host-to-GPU copy every token</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill bar-row__fill--primary" style="--bar-pct: 7.8%"></span></div><strong class="bar-row__value">11.9</strong></div>
         <div class="bar-row" role="listitem"><span class="bar-row__label">Streamed (<code>pread</code> cold)<small>184.8 MiB disk read</small></span><div class="bar-row__track" aria-hidden="true"><span class="bar-row__fill" style="--bar-pct: 6.5%"></span></div><strong class="bar-row__value">9.95</strong></div>
       </div>
-      <p class="bench-card__note">Exact token parity vs resident. Copying weights over PCIe costs ~13× on a tiny 0.1B model that fits in VRAM—why the 13.3B over-VRAM profile matters.</p>
+      <p class="bench-card__note">Exact token parity vs. resident. Copying weights over PCIe costs ~13× on a tiny 0.1B model that fits in VRAM—why the 13.3B (26.54 GB) over-VRAM profile matters.</p>
     </div>
 
     <div class="bench-card">
       <div class="bench-card__head">
-        <h3>4. Streamed vs full RAM on CPU (<code>rwkv.cpp</code>)</h3>
+        <h3>4. Streamed vs. full RAM on CPU (<code>rwkv.cpp</code>)</h3>
         <span class="bench-card__badge">AVX2 host · warm decode</span>
       </div>
       <div class="bar-chart" role="list" aria-label="CPU streaming versus RAM resident speed">
@@ -125,7 +230,7 @@ const TitleTag = embedded ? 'h2' : 'h1';
 
     <div class="bench-card">
       <div class="bench-card__head">
-        <h3>5. CPU vs integrated GPU (Intel Arc 140V)</h3>
+        <h3>5. CPU vs. integrated GPU (Intel Arc 140V)</h3>
         <span class="bench-card__badge">RWKV-7 2.9B · BF16 resident · exact parity</span>
       </div>
       <div class="bar-chart" role="list" aria-label="RWKV-7 2.9B CPU versus Arc 140V">
@@ -138,13 +243,13 @@ const TitleTag = embedded ? 'h2' : 'h1';
 </section>
 
 <!-- ARCHITECTURE DIAGRAM -->
-<section class="project-section" aria-labelledby="arch-heading">
-  <div class="section-heading section-heading--row">
-    <div>
-      <p class="eyebrow">Architecture</p>
+<section id="architecture" class="proj-section" tabindex="-1" aria-labelledby="arch-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Architecture</p>
       <h2 id="arch-heading">Two streaming paths, one runtime</h2>
     </div>
-    <p class="chart-context">RWKV-7 packs + GGUF models under one CLI &amp; HTTP API</p>
+    <p class="proj-section__context">RWKV-7 packs + GGUF models under one CLI &amp; HTTP API</p>
   </div>
 
   <figure class="arch-card">
@@ -250,14 +355,26 @@ const TitleTag = embedded ? 'h2' : 'h1';
 </section>
 
 <!-- INTERACTIVE WALKTHROUGH -->
-<section id="rwkv-demo" class="project-section project-section--demo" aria-labelledby="rwkv-demo-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Interactive walkthrough · RWKV pack path</p>
-    <h2 id="rwkv-demo-heading">A token, one layer at a time</h2>
-    <p>Step through the 12-layer RWKV pack schedule: storage, cache, read-ahead, and recurrent state.</p>
+<section id="rwkv-demo" class="proj-section" tabindex="-1" aria-labelledby="rwkv-demo-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Interactive walkthrough · RWKV pack path</p>
+      <h2 id="rwkv-demo-heading">A token, one layer at a time</h2>
+      <p>Step through the 12-layer RWKV pack schedule: storage, bounded cache, read-ahead overlap, and recurrent state.</p>
+    </div>
   </div>
 
-  <video class="engine-demo-video" poster="/images/rwkv-ssd-preview.jpg" controls playsinline preload="none" aria-label="SSD streaming engine walkthrough video">
+  <video
+    class="proj-video"
+    poster="/images/rwkv-ssd-preview.jpg"
+    width="2556"
+    height="1370"
+    controls
+    playsinline
+    preload="none"
+    loading="lazy"
+    aria-label="SSD streaming engine walkthrough video"
+  >
     <source src="/media/rwkv-ssd-video-sample.mp4" type="video/mp4" />
     Your browser does not support embedded video.
   </video>
@@ -401,5 +518,28 @@ const TitleTag = embedded ? 'h2' : 'h1';
       <div><span>Session state</span><b data-demo-state-memory>1 × 12 layer states</b><small>separate state, shared weight sweep</small></div>
     </div>
   </div>
-  <p class="project-note"><a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/docs/BACKENDS.md" target="_blank" rel="noreferrer">Backends</a> · <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/docs/V1_STREAMING.md" target="_blank" rel="noreferrer">Streaming</a> · <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/deploy/README.md" target="_blank" rel="noreferrer">O_DIRECT &amp; Colab</a></p>
+</section>
+
+<section id="details" class="proj-section" tabindex="-1" aria-labelledby="rwkv-details-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Status &amp; documentation</p>
+      <h2 id="rwkv-details-heading">Backend matrix, technical reports &amp; honest boundaries</h2>
+    </div>
+  </div>
+  <div class="proj-accordion">
+    <details>
+      <summary>Supported backend roles &amp; qualification status</summary>
+      <div class="proj-accordion__body">
+        <p><code>rwkvcpp</code> is the default real-CPU backend (native GGML resident + packed-only SG8 grouped-U8 provider bridge). <code>chatrwkv</code> provides the RWKV-7 PyTorch CPU reference and experimental Intel Arc 140V XPU compute (<code>torch 2.13.0+xpu</code>). <code>albatross</code> bridges the external <code>faster3a_2607</code> CUDA kernels (0.1B L4 parity passed; 13.3B over-VRAM profile prepared). <code>synthetic</code> backs deterministic CI tests.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Documentation &amp; technical reports</summary>
+      <div class="proj-accordion__body">
+        <p>Explore the full repository docs: <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/docs/BACKENDS.md" target="_blank" rel="noreferrer">Backends</a> · <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/docs/V1_STREAMING.md" target="_blank" rel="noreferrer">Streaming architecture</a> · <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/deploy/README.md" target="_blank" rel="noreferrer">O_DIRECT &amp; Colab deployment</a> · <a href="https://github.com/Kaboomlolxd/SSD-RWKV-engine/blob/main/docs/PROJECT_STATUS.md" target="_blank" rel="noreferrer">Project status</a>. The repository also includes two unreviewed technical PDFs covering shared execution, worker serving, and precision/quality tradeoffs.</p>
+      </div>
+    </details>
+  </div>
+  <p class="proj-note"><strong>Honest scope:</strong> When a model fits in RAM or VRAM, resident engines (stock <code>llama.cpp</code>, resident PyTorch/Albatross) remain dramatically faster. Grouped-U8 short-smoke certificates pass KL &lt; 0.011 on 2.9B (g32), while long-run held-out quality qualification, AMD ROCm/Apple MPS support, and GPUDirect Storage remain open work. The custom 0.1B–2.9B CPU/Arc results are single-host diagnostics rather than universal SLAs.</p>
 </section>

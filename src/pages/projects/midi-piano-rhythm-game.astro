@@ -3,14 +3,19 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import ProjectContent from '../../components/project-content/PianoProjectContent.astro';
+import ProjectPager from '../../components/ProjectPager.astro';
+import ProjectLightbox from '../../components/ProjectLightbox.astro';
 import '../../styles/global.css';
 import '../../styles/rwkv-visuals.css';
+import '../../styles/project-page.css';
 ---
-<BaseLayout title="MIDI Piano Rhythm Game | Portfolio" description="Falling-note MIDI rhythm game with Web MIDI and Pixi.">
+<BaseLayout title="MIDI Piano Rhythm Game | Jincheng Shen" description="Falling-note and live grand-staff MIDI rhythm game with Web MIDI, Tauri/Rust native input, replays, and customizable skins.">
   <Header />
   <main id="main-content" class="project-page">
     <a class="back-link" href="/#projects">← Back to projects</a>
     <ProjectContent />
+    <ProjectPager currentSlug="midi-piano-rhythm-game" />
   </main>
   <Footer />
+  <ProjectLightbox />
 </BaseLayout>

@@ -1,0 +1,18 @@
+---
+interface SectionLink {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  sections: SectionLink[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav class="project-subnav" aria-label="Page sections">
+  {sections.map((section) => (
+    <a href={`#${section.id}`}>{section.label}</a>
+  ))}
+</nav>

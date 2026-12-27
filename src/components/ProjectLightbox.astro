@@ -1,0 +1,23 @@
+<dialog class="proj-lightbox" data-proj-lightbox closedby="any" aria-labelledby="proj-lightbox-title">
+  <div class="proj-lightbox__inner">
+    <div class="proj-lightbox__bar">
+      <h1 id="proj-lightbox-title" class="proj-lightbox__title" data-lightbox-title>Image preview</h1>
+      <div class="proj-lightbox__controls">
+        <span class="proj-lightbox__counter" data-lightbox-counter></span>
+        <button type="button" class="proj-lightbox__btn" data-lightbox-prev aria-label="Previous image">←</button>
+        <button type="button" class="proj-lightbox__btn" data-lightbox-next aria-label="Next image">→</button>
+        <form method="dialog">
+          <button type="submit" class="proj-lightbox__btn" autofocus aria-label="Close preview">Close</button>
+        </form>
+      </div>
+    </div>
+    <div class="proj-lightbox__stage">
+      <img alt="" data-lightbox-img />
+    </div>
+    <p class="proj-lightbox__caption" data-lightbox-caption></p>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/project-ui';
+</script>

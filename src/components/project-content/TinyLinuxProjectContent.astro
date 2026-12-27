@@ -1,6 +1,17 @@
 ---
+import ProjectSectionNav from '../ProjectSectionNav.astro';
+
 const { embedded = false } = Astro.props;
 const TitleTag = embedded ? 'h2' : 'h1';
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'special', label: "Why it's special" },
+  { id: 'demo', label: 'Demo' },
+  { id: 'sizes', label: 'Boot sizes' },
+  { id: 'captures', label: 'Captures' },
+  { id: 'details', label: 'Technical details' },
+];
 
 const profiles = [
   { name: '486 one-shot', detail: '2,240 KiB RAM · diagnostic', size: '257.4 KiB', pct: 15.9, fill: 'primary' },
@@ -27,7 +38,28 @@ const gallery = [
     width: 720,
     height: 400,
     alt: '486 RAM desktop showing Apps tab with Snake, Matrix rain, 2048, Donut, Plasma, and Pong.',
-    label: '486 RAM desktop (Apps tab)',
+    label: '486 RAM desktop · Apps tab',
+    caption: 'Keyboard-driven tabbed desktop running inside 6 MiB RAM, loading static i386 ELFs directly into memory.',
+    fit: 'contain',
+    bg: '#000',
+  },
+  {
+    src: '/images/tiny-linux-uefi-home.png',
+    width: 800,
+    height: 460,
+    alt: 'x86-64 UEFI RAM desktop Home screen showing kernel 6.1.192 x86_64, EFI VGA display, and keyboard shortcuts.',
+    label: 'x86-64 UEFI desktop · Home',
+    caption: 'Disposable Linux 6.1.192 x86-64 workbench packaged as a 1.58 MiB compressed FAT32 USB image (72 MiB OVMF).',
+    fit: 'contain',
+    bg: '#000',
+  },
+  {
+    src: '/images/tiny-linux-uefi-plasma.png',
+    width: 1280,
+    height: 800,
+    alt: 'Colorful pixel plasma shader demo loaded as a USB app on the x86-64 UEFI framebuffer desktop.',
+    label: 'UEFI USB app · Plasma',
+    caption: 'Software-rendered framebuffer plasma imported from the USB TINYAPPS directory into RAM.',
     fit: 'contain',
     bg: '#000',
   },
@@ -36,7 +68,8 @@ const gallery = [
     width: 1280,
     height: 928,
     alt: 'Green Matrix rain animation running as a static i386 ELF uploaded over serial.',
-    label: 'Matrix rain (static i386 ELF)',
+    label: 'Matrix rain · static i386 ELF',
+    caption: 'Standalone static executable transferred over XMODEM serial and run directly from tmpfs.',
     fit: 'contain',
     bg: '#000',
   },
@@ -45,7 +78,8 @@ const gallery = [
     width: 1280,
     height: 928,
     alt: 'Direct-pixel VGA Pong running inside QEMU 486.',
-    label: 'VGA Pong (QEMU 486)',
+    label: 'VGA Pong · QEMU 486',
+    caption: 'Direct-pixel VGA game rendered without X11, Wayland, or a GPU driver.',
     fit: 'contain',
     bg: '#000',
   },
@@ -54,78 +88,178 @@ const gallery = [
     width: 1190,
     height: 658,
     alt: 'Dependent load latency curve across working sets from 4 KiB to 32 MiB measured by the UEFI cache lab.',
-    label: 'Cache lab · load latency',
+    label: 'Cache lab · load latency curve',
+    caption: 'Core Ultra 7 258V KVM sweep: 1.54 ns at 4 KiB, 12.59 ns at 4 MiB, 124.45 ns at 32 MiB (3.83 ns sequential).',
     fit: 'contain',
     bg: '#fff',
   },
 ];
 ---
 
-<section class="project-hero" aria-labelledby="tiny-linux-heading">
-  <div class="project-hero__copy">
-    <p class="eyebrow">Linux 6.1 / 6.18 · i386 &amp; x86-64 · musl · BusyBox · QEMU</p>
-    <TitleTag id="tiny-linux-heading" class="project-title">Tiny Serial Linux</TitleTag>
-    <p class="project-hero__lead">Diskless Linux boot images from 257.4 KiB to a 1.58 MiB UEFI desktop.</p>
-    <div class="project-actions">
-      <a class="button button--primary" href="https://github.com/Kaboomlolxd/Small-linux" target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span></a>
+<section class="proj-hero" aria-labelledby="tiny-linux-heading">
+  <div class="proj-hero__grid">
+    <div class="proj-hero__copy">
+      <p class="proj-eyebrow">Linux 6.1 &amp; 6.18 · i386 &amp; x86-64 · musl · BusyBox · QEMU</p>
+      <TitleTag id="tiny-linux-heading" class="proj-title">Tiny Serial Linux</TitleTag>
+      <p class="proj-lead">A ladder of diskless, reproducible Linux boot images scaling from a 257.4 KiB 486 diagnostic kernel to a 1.58 MiB x86-64 UEFI framebuffer desktop.</p>
+      <ul class="proj-hero__chips">
+        <li>XZ Pareto builds</li>
+        <li>Static musl / i386 ELFs</li>
+        <li>XMODEM &amp; HTTP app loading</li>
+        <li>Cache-as-RAM checker</li>
+        <li>UEFI OVMF + KVM</li>
+      </ul>
+      <div class="proj-hero__actions">
+        <a class="button button--primary" href="https://github.com/Kaboomlolxd/Small-linux" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
+        <a class="button" href="#demo">Watch QEMU showcase</a>
+        <a class="button" href="#sizes">Boot sizes</a>
+      </div>
     </div>
+
+    <figure class="proj-hero__media proj-hero__media--contain">
+      <img
+        src="/images/tiny-linux-desktop.png"
+        width="720"
+        height="400"
+        alt="Tiny Serial Linux 486 RAM desktop showing Apps tab"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <figcaption>486 RAM desktop running inside 6 MiB with zero disk attached.</figcaption>
+    </figure>
   </div>
 
-  <div class="rwkv-kpi-strip" role="list" aria-label="Measured highlights">
-    <div class="rwkv-kpi" role="listitem">
-      <span class="rwkv-kpi__value">257.4 KiB</span>
-      <span class="rwkv-kpi__label">Smallest bzImage</span>
-      <span class="rwkv-kpi__meta">486 one-shot diagnostic</span>
+  <div class="proj-kpis" role="list" aria-label="Measured highlights">
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">257.4 KiB</span>
+      <span class="proj-kpi__label">Smallest bzImage</span>
+      <span class="proj-kpi__meta">486 one-shot diagnostic (263,584 B)</span>
     </div>
-    <div class="rwkv-kpi" role="listitem">
-      <span class="rwkv-kpi__value">2,240 KiB</span>
-      <span class="rwkv-kpi__label">Lowest passing RAM</span>
-      <span class="rwkv-kpi__meta">QEMU 486, no disk</span>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">2,240 KiB</span>
+      <span class="proj-kpi__label">Lowest passing RAM</span>
+      <span class="proj-kpi__meta">QEMU 486, no disk or swap</span>
     </div>
-    <div class="rwkv-kpi" role="listitem">
-      <span class="rwkv-kpi__value">304.8 KiB</span>
-      <span class="rwkv-kpi__label">Interactive shell</span>
-      <span class="rwkv-kpi__meta">Files, pipes · 3 MiB RAM</span>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">304.8 KiB</span>
+      <span class="proj-kpi__label">Interactive shell</span>
+      <span class="proj-kpi__meta">Files, redirection &amp; pipes · 3 MiB</span>
     </div>
-    <div class="rwkv-kpi" role="listitem">
-      <span class="rwkv-kpi__value">1.58 MiB</span>
-      <span class="rwkv-kpi__label">UEFI USB desktop</span>
-      <span class="rwkv-kpi__meta">x86-64 compressed image</span>
+    <div class="proj-kpi" role="listitem">
+      <span class="proj-kpi__value">1.58 MiB</span>
+      <span class="proj-kpi__label">UEFI USB desktop</span>
+      <span class="proj-kpi__meta">x86-64 compressed FAT32 image</span>
     </div>
   </div>
 </section>
 
-<section class="project-section project-section--demo" aria-labelledby="tiny-linux-demo-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Demo</p>
-    <h2 id="tiny-linux-demo-heading">QEMU 486 showcase</h2>
+<ProjectSectionNav sections={sections} />
+
+<section id="overview" class="proj-section" tabindex="-1" aria-labelledby="tiny-overview-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">What it is</p>
+      <h2 id="tiny-overview-heading">Real Linux stripped down to kilobytes</h2>
+    </div>
   </div>
-  <video
-    id="tiny-linux-video"
-    class="engine-demo-video"
-    src="/media/tiny-linux-showcase.mp4"
-    poster="/images/tiny-linux-donut.jpg"
-    width="1280"
-    height="928"
-    controls
-    playsinline
-    preload="metadata"
-    aria-label="Tiny Serial Linux showcase running shell commands, HTTP ELF downloads, serial games, XMODEM upload, and VGA demos in QEMU"
-  ></video>
-  <div class="tiny-chapters" aria-label="Jump to section">
-    {chapters.map((chapter) => (
-      <button type="button" class="tiny-chapter-btn" data-seek={chapter.seconds}>
-        {chapter.label}
-      </button>
-    ))}
+  <div class="proj-brief">
+    <article class="proj-brief__card">
+      <h3>What this project is about</h3>
+      <p>Tiny Serial Linux builds a complete family of diskless, RAM-only Linux systems for both 32-bit 486 QEMU targets and modern 64-bit UEFI machines. Every image boots straight into memory with no hard drive, no package manager, and no persistent filesystem—powering off wipes every change.</p>
+      <p>Instead of one stunt binary, it treats footprint as a controlled engineering ladder: start at a 257.4 KiB kernel that prints its identity over COM1 and reboots, then selectively add an interactive shell with pipes, a Linux 6.18 offline Minibase workbench, DHCP/HTTP networking with XMODEM ELF uploads, a VGA desktop with games, and finally a bootable x86-64 UEFI USB image.</p>
+    </article>
+    <article class="proj-brief__card proj-brief__card--accent">
+      <h3>Why it's special</h3>
+      <ul class="proj-bullets">
+        <li><strong>Complete-payload honesty:</strong> Every size counts the entire bootable <code>bzImage</code> or compressed USB image—including setup header, XZ decompressor, kernel, and rootfs—not just a cherry-picked stripped ELF.</li>
+        <li><strong>Pre-DRAM Cache-as-RAM analysis:</strong> Includes <code>check-car-window.py</code> to verify whether each image's contiguous <code>init_size</code> (764 KiB one-shot, 872 KiB shell) actually fits inside a board's cache-backed window.</li>
+        <li><strong>Live RAM app loading:</strong> Connected builds pull ordinary static i386 <code>ET_EXEC</code> binaries (Snake, Matrix, 2048, Donut) into RAM over HTTP or XMODEM serial and execute them directly.</li>
+        <li><strong>Built-in hardware cache lab:</strong> An archived UEFI build measures dependent random vs. sequential load latency across 4 KiB to 32 MiB working sets, even comparing 4 KiB pages against transparent huge pages.</li>
+      </ul>
+    </article>
   </div>
 </section>
 
-<section class="project-section" aria-labelledby="tiny-linux-sizes-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Measurements</p>
-    <h2 id="tiny-linux-sizes-heading">Boot image sizes</h2>
+<section id="special" class="proj-section" tabindex="-1" aria-labelledby="tiny-special-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Engineering highlights</p>
+      <h2 id="tiny-special-heading">What went into cutting every kilobyte</h2>
+    </div>
   </div>
+  <div class="proj-cards">
+    <article class="proj-card">
+      <span class="proj-card__num">01 · Pareto tuning</span>
+      <h3>Measured byte budgets</h3>
+      <p>Each build tracks an exact <code>size-audit.json</code> breakdown across real-mode setup, protected-mode entry stub, XZ stream, decompressor text, and kernel ELF sections so regressions cannot hide inside alignment padding.</p>
+      <ul class="proj-card__chips">
+        <li>XZ compressed</li>
+        <li>Fixed 0x100000 load</li>
+      </ul>
+    </article>
+    <article class="proj-card">
+      <span class="proj-card__num">02 · Zero-disk apps</span>
+      <h3>Serial &amp; HTTP ELF execution</h3>
+      <p>The connected BusyBox workbench brings up an emulated NE2000 PCI NIC via DHCP (<code>udhcpc</code>), downloads static i386 ELF games over HTTP, or accepts binary uploads over XMODEM right on <code>ttyS0</code>.</p>
+      <ul class="proj-card__chips">
+        <li>NE2000 DHCP</li>
+        <li>XMODEM serial</li>
+      </ul>
+    </article>
+    <article class="proj-card">
+      <span class="proj-card__num">03 · Automated proof</span>
+      <h3>Reproducible smoke tests</h3>
+      <p>Python runners boot every profile under QEMU, verify real file creation and two-process pipes (<code>cat /demo.txt | wc -c</code>), test XMODEM transfers end-to-end, and validate UEFI OVMF boot logs plus SHA-256 checksums.</p>
+      <ul class="proj-card__chips">
+        <li>smoke.py</li>
+        <li>uefi-desktop-smoke.py</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section id="demo" class="proj-section" tabindex="-1" aria-labelledby="tiny-linux-demo-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Recorded demo</p>
+      <h2 id="tiny-linux-demo-heading">QEMU 486 showcase</h2>
+      <p>Shell commands, HTTP ELF downloads, terminal games, XMODEM binary upload, and direct-pixel VGA demos running in emulated RAM.</p>
+    </div>
+    <p class="proj-section__context">2:27 · 1280×928 · H.264</p>
+  </div>
+  <div class="proj-video-wrap">
+    <video
+      id="tiny-linux-video"
+      class="proj-video"
+      src="/media/tiny-linux-showcase.mp4"
+      poster="/images/tiny-linux-donut.jpg"
+      width="1280"
+      height="928"
+      controls
+      playsinline
+      preload="metadata"
+      loading="lazy"
+      aria-label="Tiny Serial Linux showcase running shell commands, HTTP ELF downloads, serial games, XMODEM upload, and VGA demos in QEMU"
+    ></video>
+    <div class="tiny-chapters" aria-label="Jump to video chapter">
+      {chapters.map((chapter) => (
+        <button type="button" class="tiny-chapter-btn" data-seek={chapter.seconds}>
+          {chapter.label}
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section id="sizes" class="proj-section" tabindex="-1" aria-labelledby="tiny-linux-sizes-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Measurements</p>
+      <h2 id="tiny-linux-sizes-heading">Boot image sizes across the ladder</h2>
+      <p>Sizes reflect the complete bootable payload (<code>bzImage</code> or compressed UEFI USB image) using Pareto settings.</p>
+    </div>
+  </div>
+
   <div class="bench-card">
     <div class="bench-card__head">
       <h3>Complete boot payload</h3>
@@ -158,29 +292,137 @@ const gallery = [
       <span><i class="is-hatch"></i>x86-64 USB image</span>
     </div>
   </div>
+
+  <div class="rwkv-table-wrap" tabindex="0" role="region" aria-labelledby="tiny-profiles-caption">
+    <table class="rwkv-table">
+      <caption id="tiny-profiles-caption">Early memory &amp; QEMU floor for compact profiles</caption>
+      <thead>
+        <tr>
+          <th scope="col">Profile</th>
+          <th scope="col" class="is-num">Boot image</th>
+          <th scope="col" class="is-num">Early init_size</th>
+          <th scope="col">Physical range</th>
+          <th scope="col" class="is-num">Lowest QEMU RAM</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="is-highlight">
+          <th scope="row">486 one-shot diagnostic</th>
+          <td data-label="Boot image" class="is-num">263,584 B (257.4 KiB)</td>
+          <td data-label="Early init_size" class="is-num">764 KiB</td>
+          <td data-label="Physical range"><code>0x100000–0x1bf000</code></td>
+          <td data-label="Lowest QEMU RAM" class="is-num">2,240 KiB</td>
+        </tr>
+        <tr>
+          <th scope="row">486 interactive pipeline</th>
+          <td data-label="Boot image" class="is-num">312,128 B (304.8 KiB)</td>
+          <td data-label="Early init_size" class="is-num">872 KiB</td>
+          <td data-label="Physical range"><code>0x100000–0x1da000</code></td>
+          <td data-label="Lowest QEMU RAM" class="is-num">3 MiB</td>
+        </tr>
+        <tr>
+          <th scope="row">Linux 6.18 Minibase</th>
+          <td data-label="Boot image" class="is-num">538.6 KiB</td>
+          <td data-label="Early init_size" class="is-num">—</td>
+          <td data-label="Physical range">Offline editing &amp; tools</td>
+          <td data-label="Lowest QEMU RAM" class="is-num">4 MiB</td>
+        </tr>
+        <tr>
+          <th scope="row">Connected BusyBox</th>
+          <td data-label="Boot image" class="is-num">877.5 KiB</td>
+          <td data-label="Early init_size" class="is-num">—</td>
+          <td data-label="Physical range">DHCP, HTTP, XMODEM</td>
+          <td data-label="Lowest QEMU RAM" class="is-num">6 MiB</td>
+        </tr>
+        <tr>
+          <th scope="row">UEFI cache lab (archived)</th>
+          <td data-label="Boot image" class="is-num">1.62 MiB USB gz</td>
+          <td data-label="Early init_size" class="is-num">—</td>
+          <td data-label="Physical range">4 KiB vs THP sweep</td>
+          <td data-label="Lowest QEMU RAM" class="is-num">72 MiB KVM</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
-<section class="project-section project-section--closing" aria-labelledby="tiny-linux-gallery-heading">
-  <div class="section-heading">
-    <p class="eyebrow">Captures</p>
-    <h2 id="tiny-linux-gallery-heading">Screens &amp; measurements</h2>
+<section id="captures" class="proj-section" tabindex="-1" aria-labelledby="tiny-linux-gallery-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Captures</p>
+      <h2 id="tiny-linux-gallery-heading">Screens &amp; measurements</h2>
+      <p>Click any capture to zoom in and step through the full gallery.</p>
+    </div>
   </div>
-  <div class="tiny-gallery">
+  <div class="proj-gallery">
     {gallery.map((item) => (
       <figure>
-        <img
-          src={item.src}
-          width={item.width}
-          height={item.height}
-          alt={item.alt}
-          loading="lazy"
-          decoding="async"
-          style={`object-fit: ${item.fit}; object-position: center; background: ${item.bg};`}
-        />
-        <figcaption>{item.label}</figcaption>
+        <button
+          type="button"
+          class="lightbox-trigger lightbox-trigger--contain"
+          data-lightbox-src={item.src}
+          data-lightbox-alt={item.alt}
+          data-lightbox-title={item.label}
+          data-lightbox-caption={item.caption}
+          data-lightbox-bg={item.bg}
+          aria-label={`Zoom image: ${item.label}`}
+        >
+          <img
+            src={item.src}
+            width={item.width}
+            height={item.height}
+            alt={item.alt}
+            loading="lazy"
+            decoding="async"
+            style={`object-fit: ${item.fit}; background: ${item.bg};`}
+          />
+          <span class="lightbox-trigger__hint" aria-hidden="true">Zoom</span>
+        </button>
+        <figcaption>
+          <strong>{item.label}</strong>
+          <span>{item.caption}</span>
+        </figcaption>
       </figure>
     ))}
   </div>
+</section>
+
+<section id="details" class="proj-section" tabindex="-1" aria-labelledby="tiny-details-heading">
+  <div class="proj-section__head">
+    <div class="proj-section__titles">
+      <p class="proj-eyebrow">Scope &amp; reproduction</p>
+      <h2 id="tiny-details-heading">How to build it &amp; current boundaries</h2>
+    </div>
+  </div>
+  <div class="proj-accordion">
+    <details>
+      <summary>Quick start: boot the 304.8 KiB interactive shell</summary>
+      <div class="proj-accordion__body">
+        <p>On an x86-64 Linux host, VM, or WSL distribution with glibc and QEMU installed:</p>
+        <pre><code>TINY_PARETO=1 bash scripts/build-stream-cut.sh elf-486-minibase-lean
+qemu-system-i386 -machine pc,accel=tcg -cpu 486 -m 3M -nodefaults \
+  -nic none -display none -monitor none -serial stdio -no-reboot \
+  -kernel dist/pareto/elf-486-minibase-lean/bzImage \
+  -append 'console=ttyS0,115200'</code></pre>
+      </div>
+    </details>
+    <details>
+      <summary>Check Cache-as-RAM fit &amp; hardware caveats</summary>
+      <div class="proj-accordion__body">
+        <p>A true pre-DRAM Cache-as-RAM boot requires platform firmware that exposes a usable non-evicting cache-backed physical range before DRAM initialization. Both compact profiles are tested in QEMU; physical hardware CAR boot and physical PC USB boot remain unverified.</p>
+        <pre><code>python3 scripts/check-car-window.py --window 0x100000 0xc0000 \
+  dist/pareto/elf-486-single-init-direct/bzImage \
+  dist/pareto/elf-486-minibase-lean/bzImage</code></pre>
+      </div>
+    </details>
+    <details>
+      <summary>Cache lab methodology (Core Ultra 7 258V KVM run)</summary>
+      <div class="proj-accordion__body">
+        <p>The archived UEFI cache lab measures random dependent pointer-chasing loads from 4 KiB through 32 MiB after DRAM initialization (5 samples per step). Full KVM sweeps passed at 72 MiB while 71 MiB failed during EFI decompression. At 128 MiB guest RAM it measured 1.54 ns (4 KiB), 12.59 ns (4 MiB), and 124.45 ns (32 MiB), versus 3.83 ns sequential at 32 MiB.</p>
+      </div>
+    </details>
+  </div>
+  <p class="proj-note"><strong>Honest scope:</strong> All RAM floors above are QEMU TCG / OVMF KVM test results, not claims about unverified physical motherboards. The UEFI binary is unsigned and intended for disposable experimentation.</p>
 </section>
 
 <script>
@@ -201,63 +443,25 @@ const gallery = [
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-    margin-top: 0.25rem;
-  }
-
-  #tiny-linux-video {
-    height: auto;
-    border-color: var(--line);
-    background: #000;
-  }
-
-  .tiny-gallery {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-
-  .tiny-gallery figure {
-    min-width: 0;
-    margin: 0;
-  }
-
-  .tiny-gallery img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-    border: 1px solid var(--line);
-    border-radius: 0.9rem;
-  }
-
-  .tiny-gallery figcaption {
-    margin-top: 0.6rem;
-    color: var(--muted);
-    font-size: 0.88rem;
-  }
-
-  @media (max-width: 44rem) {
-    .tiny-gallery {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   .tiny-chapter-btn {
-    padding: 0.34rem 0.7rem;
-    border: 1px solid #353535;
+    padding: 0.36rem 0.78rem;
+    border: 1px solid #383842;
     border-radius: 999px;
-    background: rgba(6, 6, 6, 0.85);
-    color: var(--ink);
+    background: rgba(14, 14, 18, 0.9);
+    color: #fff;
     font: inherit;
-    font-size: 0.76rem;
+    font-size: 0.77rem;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    transition: border-color 140ms ease, background 140ms ease;
+    transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
   }
 
   .tiny-chapter-btn:hover {
     border-color: #fff;
-    background: #141414;
+    background: #fff;
+    color: #050506;
   }
 
   @media (prefers-reduced-motion: reduce) {
